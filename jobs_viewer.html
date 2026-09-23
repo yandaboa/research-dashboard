@@ -87,6 +87,14 @@
   .cap .quota { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 7px;
     font-size: 12px; }
   .cap .quota .lbl { color: var(--dim); }
+  details.lb { margin: 6px 0 10px 0; }
+  details.lb summary { cursor: pointer; color: var(--dim); font-size: 11px; letter-spacing: 0.12em; list-style: none; }
+  details.lb summary::before { content: "[+] "; color: var(--cyan); }
+  details.lb[open] summary::before { content: "[-] "; }
+  details.lb summary .digest { color: var(--dim); letter-spacing: 0; margin-left: 10px; text-transform: none; }
+  details.lb table { min-width: 520px; }
+  details.lb tr.me td { color: var(--cyan); }
+  .lbbar { width: 140px; margin-left: 0; }
   .qbar { display: inline-block; width: 200px; height: 6px; background: var(--rule); vertical-align: middle; }
   .qbar i { display: block; height: 100%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
   .qbar.warn i { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
@@ -264,7 +272,44 @@ function quotaRow(q) {
     meta.push((q.mine_label || "you") + ": " + fmtQ(q.mine, q.unit));
   }
   if (meta.length) div.appendChild(el("span", "meta", meta.join(" · ")));
+  if (q.users && q.users.length) {
+    const wrap = el("div");
+    wrap.appendChild(div);
+    wrap.appendChild(leaderboard(q));
+    return wrap;
+  }
   return div;
+}
+function leaderboard(q) {
+  const d = el("details", "lb");
+  const key = "lb-open-" + (q.label || "").replace(/\s+/g, "-");
+  try { d.open = localStorage.getItem(key) === "1"; } catch (e) {}
+  d.addEventListener("toggle", () => { try { localStorage.setItem(key, d.open ? "1" : "0"); } catch (e) {} });
+  const top = q.users[0];
+  const sum = el("summary", "", "// SPENDING LEADERBOARD");
+  sum.appendChild(el("span", "digest", q.users.length + " users · top " + top.user + " " + fmtQ(top.cost, q.unit)));
+  d.appendChild(sum);
+  const max = Math.max(...q.users.map((u) => u.cost)) || 1;
+  const total = q.users.reduce((a, u) => a + u.cost, 0) || 1;
+  const scroll = el("div", "scroll"), table = el("table");
+  const thead = el("thead"), hr = el("tr");
+  for (const c of ["#", "USER", "JOBS", "COST", "SHARE", ""]) hr.appendChild(el("th", "", c));
+  thead.appendChild(hr); table.appendChild(thead);
+  const tb = el("tbody");
+  q.users.forEach((u, i) => {
+    const tr = el("tr" + "", u.user === q.mine_label ? "me" : "");
+    tr.appendChild(el("td", "num", String(i + 1)));
+    tr.appendChild(el("td", "", u.user));
+    tr.appendChild(el("td", "num", String(u.jobs)));
+    tr.appendChild(el("td", "num", fmtQ(u.cost, q.unit)));
+    tr.appendChild(el("td", "num", (100 * u.cost / total).toFixed(1) + "%"));
+    const bt = el("td"); const bar = el("span", "bar lbbar"); const fill = el("i");
+    fill.style.width = (100 * u.cost / max).toFixed(1) + "%"; bar.appendChild(fill); bt.appendChild(bar);
+    tr.appendChild(bt);
+    tb.appendChild(tr);
+  });
+  table.appendChild(tb); scroll.appendChild(table); d.appendChild(scroll);
+  return d;
 }
 function accountsTable(rows) {
   const scroll = el("div", "scroll"), table = el("table");

@@ -219,7 +219,7 @@ def _capacity_script(name: str) -> str:
     if name == "hyak":
         parts.append("hyakalloc 2>/dev/null")
     elif name == "tillicum":
-        parts += ["hyakusage -p 2>/dev/null", 'echo "== usage"', "hyakusage 2>/dev/null"]
+        parts += ["hyakusage -p 2>/dev/null", 'echo "== usage"', "hyakusage -u all 2>/dev/null"]
     elif name == "delta":
         parts.append("accounts 2>/dev/null")
     return "; ".join(parts)
@@ -363,6 +363,7 @@ def _parse_tillicum_quota(csv_lines: list[str], usage_lines: list[str], user: st
             "gpu_hours": None,
             "mine": None,
             "mine_label": user,
+            "users": [],
         }
         break
     if quota is None:
@@ -372,10 +373,17 @@ def _parse_tillicum_quota(csv_lines: list[str], usage_lines: list[str], user: st
         m = re.search(r"TOTAL Usage:\s*([\d.]+)\s*GPU hours", clean)
         if m:
             quota["gpu_hours"] = float(m.group(1))
-        if user in clean and quota["mine"] is None:
-            m = re.search(r"\$([\d.]+)", clean)
-            if m:
-                quota["mine"] = float(m.group(1))
+        # user-breakdown rows: "│ name │ jobs │ $cost │"; the budget table has 6 cells, skip it
+        cells = [c.strip() for c in re.split(r"[│|]", clean) if c.strip()]
+        if len(cells) == 3 and cells[1].isdigit() and cells[2].startswith("$"):
+            try:
+                cost = float(cells[2].lstrip("$").replace(",", ""))
+            except ValueError:
+                continue
+            quota["users"].append({"user": cells[0], "jobs": int(cells[1]), "cost": cost})
+            if cells[0] == user:
+                quota["mine"] = cost
+    quota["users"].sort(key=lambda r: -r["cost"])
     return quota
 
 
