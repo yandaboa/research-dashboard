@@ -125,7 +125,7 @@ main{min-width:0}  /* grid item: let wide tables scroll inside .table-wrap inste
 .personal-storage-card.host-disk::after{content:"DISK"}
 @media(max-width:760px){.gpu-grid{grid-template-columns:repeat(2,1fr);padding:0 14px 16px;gap:8px}.gpu{padding:11px}}
 .orl-chips{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 14px}.orl-chip{border:1px solid #2f5a3c;background:#08130e;padding:9px 13px;min-width:150px}.orl-chip strong{display:block;font-size:24px;color:var(--phosphor);font-variant-numeric:tabular-nums}.orl-chip span{font-size:9px;color:#7c9f88;letter-spacing:.6px}.orl-chip.zero strong{color:#557d66}
-#openrelay table{min-width:640px}#openrelay .table-wrap+details.lb{margin-top:14px}#openrelay td.num,#openrelay th.num{text-align:right}tr.orl-none td{opacity:.5}
+#openrelay table{min-width:900px}.orl-bar{display:inline-flex;gap:2px;vertical-align:middle}.orl-bar i{width:7px;height:12px;background:#1d3326;border:1px solid #2b4a36}.orl-bar i.f{background:var(--phosphor);border-color:var(--phosphor)}.orl-bar i.x{background:#3a3f3c}.orl-who{display:block;font-size:10px;color:#c7e3c6;white-space:nowrap}.orl-who.dim{color:#557d66}tr.orl-off td{opacity:.45}#openrelay .table-wrap+details.lb{margin-top:14px}#openrelay td.num,#openrelay th.num{text-align:right}tr.orl-none td{opacity:.8}
 .badge.held{color:#8a9a92;background:#141b18;border-color:#33413a;box-shadow:none}tr.held-row td{opacity:.55}tr.held-row:hover td{opacity:.9}
 </style>
 </head>
@@ -141,15 +141,15 @@ main{min-width:0}  /* grid item: let wide tables scroll inside .table-wrap inste
 </aside>
 <main>
   <header>
-    <div class="eyebrow">CONTROL TERMINAL // LIVE JOBS · TILLICUM · HYAK · DELTA · H100 · LOCAL</div>
+    <div class="eyebrow">CONTROL TERMINAL // LIVE JOBS · TILLICUM · HYAK · DELTA · H100 · OPENRELAY · LOCAL</div>
     <div class="title-row"><div><h1 id="title">—</h1><p id="subtitle">Connecting…</p></div><button class="outline" id="refresh" title="re-fetch /api/jobs (key: r)">↻ Refresh</button></div>
     <div id="connection" role="status"></div>
   </header>
   <section class="metrics" id="metrics" aria-label="Allocation"></section>
   <div class="alerts" id="alerts"></div>
 
-  <section class="panel" id="p-openrelay">
-    <div class="section-head"><div><h2>OpenRelay · free infra GPUs <span id="orl-count" class="count"></span></h2><p id="orl-sub">Fixed-cost capacity (already paid for) that the infra org can use right now · orl, every 2 min</p></div><span class="badge">FREE TO USE</span></div>
+  <section class="panel" id="p-openrelay" hidden>
+    <div class="section-head"><div><h2>Infra GPU nodes <span id="orl-count" class="count"></span></h2><p id="orl-sub">Every node the infra org owns, leases or holds, with free / used GPUs and who uses them · orl, every 2 min</p></div><span class="badge">ALL NODES</span></div>
     <div class="panel-body" id="openrelay"><div class="empty">Waiting for the first OpenRelay poll…</div></div>
   </section>
 
@@ -219,8 +219,9 @@ main{min-width:0}  /* grid item: let wide tables scroll inside .table-wrap inste
 </div>
 <script>
 "use strict";
-const ORDER = ["tillicum", "hyak", "delta", "h100", "local"];
-const LABEL = {tillicum: "Tillicum", hyak: "Hyak / Klone", delta: "Delta", h100: "H100 shared", local: "Local"};
+const ORDER = ["tillicum", "hyak", "delta", "h100", "openrelay", "local"];
+const LABEL = {tillicum: "Tillicum", hyak: "Hyak / Klone", delta: "Delta", h100: "H100 shared", openrelay: "OpenRelay", local: "Local"};
+const ORL = "openrelay";  // not a cluster: the OpenRelay infra-org GPU view (data.openrelay, from openrelay_free.py)
 const SSH_ALIAS = {tillicum: "tillicum", hyak: "klone-login", delta: "delta", h100: "h100-shared"};
 const HOST_TABS = ["h100"];  // plain-ssh machines (jobs_poll.HOSTS): GPUs / processes / docker, no Slurm
 const REFRESH_S = 30, STALE_S = 300;
@@ -590,9 +591,9 @@ function hostDiskAlerts(c) {
 function snapAge() { return generated ? Math.max(0, Math.round((Date.now() - generated) / 1000)) : null; }
 function tabsMarkup(clusters) {
   return ORDER.map((n, i) => {
-    const c = clusters[n];
-    const dot = !c ? "" : !c.ok ? "offline" : c.error ? "warn" : "online";
-    const jobs = c && c.jobs ? (isHost(n) ? gpuProcs(c).length : c.jobs.filter(j => !j.held).length) : null;
+    const c = n === ORL ? data.openrelay : clusters[n];
+    const dot = !c ? "" : !c.ok ? "offline" : (c.error || c.stale_error) ? "warn" : "online";
+    const jobs = n === ORL ? (c && c.ok ? c.free_fixed : null) : c && c.jobs ? (isHost(n) ? gpuProcs(c).length : c.jobs.filter(j => !j.held).length) : null;
     return `<button class="tab${n === cluster ? " active" : ""}" data-cluster="${n}"><span>0${i + 1}</span> ${esc(LABEL[n])}${jobs !== null ? `<b>${jobs}</b>` : ""}<i class="${dot}" title="${esc(c ? (c.ok ? (c.error ? "partial: " + c.error : "online") : "offline: " + (c.error || "")) : "no data")}"></i></button>`;
   }).join("");
 }
@@ -626,42 +627,34 @@ function connectionMarkup(c, n) {
 }
 // ---------------------------------------------------------------- OpenRelay free GPUs (openrelay_free.py)
 const ORL_BUCKETS = {
-  fixed: ["Free to use · fixed cost", "already paid whether used or not: SJC15 PRO 6000 (owned), MI355X (weekly lease), computeinstance B300, H100 (monthly)"],
+  fixed: ["Fixed cost · free to use when idle", "already paid whether used or not: SJC15 PRO 6000 (owned), MI355X (weekly lease), computeinstance B300, H100 (monthly)"],
   infra: ["Held for infra on other owners' nodes", "cost class not visible in the API (no hostname); map the node id in NODE_COST to promote it"],
   paid: ["Pay per use", "idle costs nothing, using it does: cloud on-demand, Reactor consignment"],
   excluded: ["Not usable", "customer contracts, nodes sold to Reactor, draining nodes"],
 };
-function orlTable(rows, showReason) {
-  return `<div class="table-wrap"><table><thead><tr><th>Node</th><th>GPU</th><th class="num">Free</th><th>Status</th><th>${showReason ? "Why" : "Cost / note"}</th></tr></thead><tbody>${rows.map(r => `<tr class="${r.free ? "" : "orl-none"}"><td>${esc(r.node)}<span class="secondary">${esc(r.city || (r.owned ? "" : "other owner"))}</span></td><td>${esc(r.model)}</td><td class="num">${r.free} / ${r.total}</td><td>${esc(r.status)}</td><td>${esc(r.reason)}${r.note && !r.owned ? `<span class="secondary">${esc(r.note)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+function orlTable(rows) {
+  const bar = r => `<span class="orl-bar" title="${r.used} used · ${r.free} free${r.total - r.used - r.free ? " · " + (r.total - r.used - r.free) + " other" : ""}">${Array.from({length: r.total}, (_, i) => `<i class="${i < r.used ? "u" : i < r.used + r.free ? "f" : "x"}"></i>`).join("")}</span>`;
+  const who = r => (r.claims || []).map(c => `<span class="orl-who${c.name.startsWith("other org") ? " dim" : ""}">${esc(c.name)} ×${c.gpus}</span>`).join("") || '<span class="secondary">—</span>';
+  return `<div class="table-wrap"><table><thead><tr><th>Node</th><th>GPU</th><th class="num">Free / total</th><th>GPUs</th><th>Status</th><th>Used by</th><th>Cost / why</th></tr></thead><tbody>${rows.map(r => `<tr class="${r.free ? "" : "orl-none"}${r.status !== "online" && r.status !== "unknown" ? " orl-off" : ""}"><td>${esc(r.node)}<span class="secondary">${esc(r.city || (r.owned ? "" : "other owner"))}</span></td><td>${esc(r.model)}</td><td class="num"><strong>${r.free}</strong> / ${r.total}</td><td>${bar(r)}</td><td>${esc(r.status)}</td><td>${who(r)}</td><td>${esc(r.reason)}${r.note && !r.owned ? `<span class="secondary">${esc(r.note)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function openrelayMarkup(o) {
   if (!o) return '<div class="empty">No OpenRelay data in this snapshot yet.</div>';
   if (!o.ok) return `<div class="warn-line">OpenRelay OFFLINE: ${esc(o.error || "unknown")} · is orl logged in on this machine?</div>`;
   let html = o.stale_error ? `<div class="warn-line">last refresh failed (${esc(o.stale_error)}); showing the previous table</div>` : "";
   if (o.error) html += `<div class="warn-line">${esc(o.error)}</div>`;
-  const fixed = o.summary?.fixed || {};
-  const chips = Object.entries(fixed).sort((a, b) => b[1].free - a[1].free).map(([m, s]) =>
-    `<div class="orl-chip ${s.free ? "" : "zero"}"><strong>${s.free}<small style="font-size:11px;color:#557d66"> / ${s.total}</small></strong><span>${esc(m)} free${s.free ? ` · ≤${s.max_one_node} on one node` : ""}</span></div>`).join("");
-  html += `<div class="orl-chips">${chips || '<div class="empty">No fixed-cost nodes found.</div>'}</div>`;
   const rows = o.rows || [];
   for (const [b, [title, sub]] of Object.entries(ORL_BUCKETS)) {
     const br = rows.filter(r => r.bucket === b);
     if (!br.length) continue;
-    const free = br.reduce((n, r) => n + r.free, 0);
-    if (b === "fixed") {
-      html += `<div class="sub-head">${title} <span>${sub}</span></div>` + orlTable(br.filter(r => r.free), false);
-      const busy = br.filter(r => !r.free);
-      if (busy.length) html += `<details class="lb" data-keep="orl-busy"><summary>${busy.length} fixed-cost nodes fully in use<span>${busy.map(r => esc(r.node)).join(" · ")}</span></summary>${orlTable(busy, false)}</details>`;
-    } else {
-      html += `<details class="lb" data-keep="orl-${b}"><summary>${title} · ${free} free<span>${sub}</span></summary>${orlTable(br, b === "excluded")}</details>`;
-    }
+    const n = k => br.reduce((t, r) => t + r[k], 0);
+    html += `<div class="sub-head">${title} · ${n("free")} free / ${n("total")} GPUs on ${br.length} nodes <span>${sub}</span></div>` + orlTable(br);
   }
-  return html;
+  return html + '<div class="footnote">GPUs bar: green = free, dim = in use, grey = other state. Used by = this org\'s pods / VMs and serving replicas by name; anything else is another org\'s workload.</div>';
 }
 function renderOpenrelay() {
   const o = data && data.openrelay;
-  $("orl-count").textContent = o && o.ok ? `${o.free_fixed} free` : "";
-  $("orl-sub").textContent = "Fixed-cost capacity (already paid for) that the infra org can use right now · orl, every 2 min" + (o && o.generated ? ` · as of ${o.generated.slice(11, 16)}` : "");
+  $("orl-count").textContent = o && o.ok && o.totals ? `${o.totals.nodes} nodes · ${o.free_fixed} free to use` : "";
+  $("orl-sub").textContent = "Every node the infra org owns, leases or holds, with free / used GPUs and who uses them · orl, every 2 min" + (o && o.generated ? ` · as of ${o.generated.slice(11, 16)}` : "");
   $("openrelay").innerHTML = openrelayMarkup(o);
 }
 
@@ -670,6 +663,32 @@ function keepOpen(fn) {
   const open = new Set([...document.querySelectorAll('details[open][data-keep]')].map(el => el.dataset.keep));
   fn();
   for (const el of document.querySelectorAll('details[data-keep]')) if (open.has(el.dataset.keep)) el.open = true;
+}
+
+const ORL_HIDE = ["p-gpus", "p-jobs", "p-channels", "p-died", "p-avail", "p-lab", "p-bottom", "p-host-bottom", "p-recent"];
+function orlMetricsMarkup(o) {
+  const card = (label, value, sub, cls = "") => `<div class="metric ${cls}"><div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(value ?? '—')}</div><div class="metric-sub">${esc(sub)}</div></div>`;
+  if (!o || !o.ok) return card("Free · fixed cost", null, "no OpenRelay data");
+  const sum = b => Object.values(o.summary?.[b] || {}).reduce((n, s) => n + s.free, 0);
+  const fixed = Object.entries(o.summary?.fixed || {}).sort((a, b) => b[1].free - a[1].free);
+  return card("Free · fixed cost", o.free_fixed, "already paid for: use these first") +
+    fixed.map(([m, s]) => card(m + " free", `${s.free}/${s.total}`, s.free ? `≤${s.max_one_node} on one node · ${s.nodes_with_free} nodes` : "all in use")).join("") +
+    card("In use · all nodes", o.totals ? `${o.totals.used}/${o.totals.gpus}` : null, o.totals ? `${o.totals.free} free across ${o.totals.nodes} nodes` : "") +
+    card("Held for infra", sum("infra"), "free · other owners' nodes, cost unmapped") + card("Pay per use", sum("paid"), "free · idle costs nothing, use does");
+}
+function renderOpenrelayPage() {
+  const o = data.openrelay;
+  $("title").textContent = "OpenRelay";
+  $("subtitle").textContent = `infra org · orl CLI on this machine · ${o && o.generated ? "as of " + o.generated.slice(11, 16) : "no data yet"}`;
+  $("aside-age").textContent = `ledger poller · read only · orl every 2 min`;
+  if (!o) { $("connection").className = "warning"; $("connection").innerHTML = "<strong>No OpenRelay data</strong> in the current snapshot (first poll pending?)."; }
+  else if (!o.ok) { $("connection").className = "warning"; $("connection").innerHTML = `<strong>orl unavailable</strong> · ${esc(o.error || "unknown")}<br>Check it from the dashboard host: <code>orl doctor</code>`; }
+  else { $("connection").className = ""; $("connection").innerHTML = `<span class="status-dot"></span>Live · ledger poller → orl (infra org) · provider nodes + reservations + per-GPU state`; }
+  $("metrics").innerHTML = orlMetricsMarkup(o);
+  $("alerts").innerHTML = "";
+  for (const id of ORL_HIDE) show(id, false);
+  show("p-openrelay", true);
+  keepOpen(renderOpenrelay);
 }
 
 function render() {
@@ -682,6 +701,9 @@ function render() {
     $("job-search").value = "";
     render();
   };
+  if (cluster === ORL) { renderOpenrelayPage(); tick(); return; }
+  show("p-openrelay", false);
+  show("p-jobs", true);
   const host = isHost(cluster), c = clusters[cluster] || {jobs: []}, local = cluster === "local" || host;  // hosts hide the Slurm panels like local
   const s = snapAge();
   $("title").textContent = host && c.label ? c.label : LABEL[cluster];
@@ -694,7 +716,6 @@ function render() {
   $("metrics").innerHTML = host ? hostMetricsMarkup(c) : metricsMarkup(c, local);
 
   keepOpen(() => {
-    renderOpenrelay();  // cluster-independent: shown on every tab
     // jobs
     const q = $("job-search").value.toLowerCase();
     const jobs = (c.jobs || []).filter(j => Object.values(j).join(" ").toLowerCase().includes(q));

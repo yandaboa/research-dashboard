@@ -105,9 +105,31 @@ def _classify(node: dict) -> tuple[str, str]:
     return cls, label
 
 
+def _workload_names() -> dict[str, str]:
+    """vm/pod id -> name for the infra org's live workloads (GPU claims read "vm:<id>"); best effort."""
+    names: dict[str, str] = {}
+    for kind in ("pods", "vms"):
+        try:
+            page = _orl(kind, "list")
+        except Exception:  # noqa: BLE001 -- names are a nicety; claims then show as an id
+            continue
+        for w in (page.get("items") if isinstance(page, dict) else page) or []:
+            if w.get("status") != "terminated" and w.get("id"):
+                names[w["id"]] = w.get("name") or w["id"][:8]
+    return names
+
+
+def _claim_label(claim: str, names: dict[str, str]) -> str:
+    kind, _, wid = (claim or "").partition(":")
+    if wid in names:
+        return names[wid]
+    return f"other org ({kind or 'claim'})" if wid else (claim or "unknown")
+
+
 def _collect() -> dict:
     owned = _orl("provider", "node", "list")
     reservations = _orl("reservations", "list")
+    names = _workload_names()
     nodes: dict[str, dict] = {}
     for n in owned:
         res = [r for r in ((n.get("reservation") or {}).get("reservations") or []) if r.get("status") == "active"]
@@ -139,6 +161,13 @@ def _collect() -> dict:
         if not gpus:
             continue  # CPU hosts, sandbox host
         free = sum(1 for u in gpus if u.get("state") == "free")
+        states: dict[str, int] = {}
+        claims: dict[str, int] = {}
+        for u in gpus:
+            states[u.get("state") or "?"] = states.get(u.get("state") or "?", 0) + 1
+            if u.get("state") == "claimed":
+                label = _claim_label(u.get("claimedBy") or "", names)
+                claims[label] = claims.get(label, 0) + 1
         bucket, reason = _classify(node)
         note = next((r.get("reason") for r in node["reservations"] if r.get("reason")), "") or ""
         if not node["owned"]:
@@ -149,7 +178,10 @@ def _collect() -> dict:
             "model": sorted({u["gpuModelName"] for u in gpus})[0] if len({u["gpuModelName"] for u in gpus}) == 1
             else "/".join(sorted({u["gpuModelName"] for u in gpus})),
             "free": free,
+            "used": states.get("claimed", 0),
             "total": len(gpus),
+            "states": states,
+            "claims": [{"name": k, "gpus": v} for k, v in sorted(claims.items(), key=lambda kv: (kv[0].startswith("other org"), -kv[1]))],
             "status": node["status"],
             "owned": node["owned"],
             "bucket": bucket,
@@ -162,14 +194,19 @@ def _collect() -> dict:
 
     summary: dict[str, dict[str, dict]] = {b: {} for b in order}
     for r in rows:
-        s = summary[r["bucket"]].setdefault(r["model"], {"free": 0, "total": 0, "nodes_with_free": 0, "max_one_node": 0})
+        s = summary[r["bucket"]].setdefault(r["model"], {"free": 0, "used": 0, "total": 0, "nodes": 0, "nodes_with_free": 0,
+                                                          "max_one_node": 0})
         s["free"] += r["free"]
+        s["used"] += r["used"]
+        s["nodes"] += 1
         s["total"] += r["total"]
         if r["free"]:
             s["nodes_with_free"] += 1
             s["max_one_node"] = max(s["max_one_node"], r["free"])
     return {"ok": True, "generated": datetime.now().isoformat(timespec="seconds"), "rows": rows, "summary": summary,
             "free_fixed": sum(r["free"] for r in rows if r["bucket"] == "fixed"),
+            "totals": {"nodes": len(rows), "gpus": sum(r["total"] for r in rows), "free": sum(r["free"] for r in rows),
+                       "used": sum(r["used"] for r in rows)},
             "error": "; ".join(errors[:3]) if errors else None}
 
 
@@ -197,5 +234,6 @@ if __name__ == "__main__":
     if not snap["ok"]:
         raise SystemExit(snap["error"])
     for r in snap["rows"]:
-        print(f'{r["bucket"]:<9} {r["model"]:<13} {r["free"]}/{r["total"]:<3} {r["node"]:<24} {r["status"]:<9} {r["reason"]}')
+        who = ", ".join(f'{c["name"]} x{c["gpus"]}' for c in r["claims"])
+        print(f'{r["bucket"]:<9} {r["model"]:<13} {r["free"]}/{r["total"]:<3} {r["node"]:<24} {r["status"]:<9} {r["reason"]:<30} {who}')
     print(f'\nfree fixed-cost GPUs: {snap["free_fixed"]}')
