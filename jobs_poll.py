@@ -19,6 +19,7 @@ from datetime import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from ledger import atomic_write, ledger_root  # noqa: E402
+from openrelay_free import collect_openrelay_free  # noqa: E402
 
 CLUSTERS = {
     "tillicum": {"host": "tillicum", "user": "yandabao", "logs": "/gpfs/projects/stf/yandabao/slurm_logs"},
@@ -1094,6 +1095,7 @@ def collect() -> dict:
         for n in HOSTS:
             futures[n] = pool.submit(collect_host, n)
         futures["local"] = pool.submit(collect_local)
+        openrelay_fut = pool.submit(collect_openrelay_free)
         caps = {n: pool.submit(collect_capacity, n) for n in names}
         clusters = {}
         for n, fut in futures.items():
@@ -1119,7 +1121,11 @@ def collect() -> dict:
             clusters[n]["channels"] = res["channels"]
             if not res["ok"]:
                 clusters[n]["channels_error"] = res["error"]
-    return {"generated": datetime.now().isoformat(timespec="seconds"), "clusters": clusters}
+        try:
+            openrelay = openrelay_fut.result()
+        except Exception as exc:  # noqa: BLE001 -- collect_openrelay_free never raises; belt and braces
+            openrelay = {"ok": False, "error": f"{type(exc).__name__}: {exc}", "rows": [], "summary": {}}
+    return {"generated": datetime.now().isoformat(timespec="seconds"), "clusters": clusters, "openrelay": openrelay}
 
 
 def snapshot_path(root: str | None = None) -> str:

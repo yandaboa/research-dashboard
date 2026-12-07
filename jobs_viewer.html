@@ -124,6 +124,8 @@ main{min-width:0}  /* grid item: let wide tables scroll inside .table-wrap inste
 #p-jobs table.host-procs td,#p-jobs table.host-procs th{padding-left:12px;padding-right:12px}#p-jobs table.host-procs td{white-space:nowrap}#p-jobs table.host-procs td:nth-child(2){white-space:normal;min-width:230px}
 .personal-storage-card.host-disk::after{content:"DISK"}
 @media(max-width:760px){.gpu-grid{grid-template-columns:repeat(2,1fr);padding:0 14px 16px;gap:8px}.gpu{padding:11px}}
+.orl-chips{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 14px}.orl-chip{border:1px solid #2f5a3c;background:#08130e;padding:9px 13px;min-width:150px}.orl-chip strong{display:block;font-size:24px;color:var(--phosphor);font-variant-numeric:tabular-nums}.orl-chip span{font-size:9px;color:#7c9f88;letter-spacing:.6px}.orl-chip.zero strong{color:#557d66}
+#openrelay table{min-width:640px}#openrelay .table-wrap+details.lb{margin-top:14px}#openrelay td.num,#openrelay th.num{text-align:right}tr.orl-none td{opacity:.5}
 .badge.held{color:#8a9a92;background:#141b18;border-color:#33413a;box-shadow:none}tr.held-row td{opacity:.55}tr.held-row:hover td{opacity:.9}
 </style>
 </head>
@@ -145,6 +147,11 @@ main{min-width:0}  /* grid item: let wide tables scroll inside .table-wrap inste
   </header>
   <section class="metrics" id="metrics" aria-label="Allocation"></section>
   <div class="alerts" id="alerts"></div>
+
+  <section class="panel" id="p-openrelay">
+    <div class="section-head"><div><h2>OpenRelay · free infra GPUs <span id="orl-count" class="count"></span></h2><p id="orl-sub">Fixed-cost capacity (already paid for) that the infra org can use right now · orl, every 2 min</p></div><span class="badge">FREE TO USE</span></div>
+    <div class="panel-body" id="openrelay"><div class="empty">Waiting for the first OpenRelay poll…</div></div>
+  </section>
 
   <section class="panel" id="p-gpus" hidden>
     <div class="section-head"><div><h2>GPUs <span id="gpu-count" class="count"></span></h2><p>nvidia-smi · every process on the box, not just ours · busy = has a process or util &gt; 5 %</p></div><span class="badge">GPU MAP</span></div>
@@ -617,6 +624,47 @@ function connectionMarkup(c, n) {
   if (parts.length) return ["warning", parts.join("<br>")];
   return ["", `<span class="status-dot"></span>Live · ledger poller → ${esc(n === "local" ? "this machine" : SSH_ALIAS[n] || n)}${isHost(n) ? " (ssh, key auth)" : ""} · snapshot ${fmtAge(s)} ago · refresh in ${countdown}s`];
 }
+// ---------------------------------------------------------------- OpenRelay free GPUs (openrelay_free.py)
+const ORL_BUCKETS = {
+  fixed: ["Free to use · fixed cost", "already paid whether used or not: SJC15 PRO 6000 (owned), MI355X (weekly lease), computeinstance B300, H100 (monthly)"],
+  infra: ["Held for infra on other owners' nodes", "cost class not visible in the API (no hostname); map the node id in NODE_COST to promote it"],
+  paid: ["Pay per use", "idle costs nothing, using it does: cloud on-demand, Reactor consignment"],
+  excluded: ["Not usable", "customer contracts, nodes sold to Reactor, draining nodes"],
+};
+function orlTable(rows, showReason) {
+  return `<div class="table-wrap"><table><thead><tr><th>Node</th><th>GPU</th><th class="num">Free</th><th>Status</th><th>${showReason ? "Why" : "Cost / note"}</th></tr></thead><tbody>${rows.map(r => `<tr class="${r.free ? "" : "orl-none"}"><td>${esc(r.node)}<span class="secondary">${esc(r.city || (r.owned ? "" : "other owner"))}</span></td><td>${esc(r.model)}</td><td class="num">${r.free} / ${r.total}</td><td>${esc(r.status)}</td><td>${esc(r.reason)}${r.note && !r.owned ? `<span class="secondary">${esc(r.note)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function openrelayMarkup(o) {
+  if (!o) return '<div class="empty">No OpenRelay data in this snapshot yet.</div>';
+  if (!o.ok) return `<div class="warn-line">OpenRelay OFFLINE: ${esc(o.error || "unknown")} · is orl logged in on this machine?</div>`;
+  let html = o.stale_error ? `<div class="warn-line">last refresh failed (${esc(o.stale_error)}); showing the previous table</div>` : "";
+  if (o.error) html += `<div class="warn-line">${esc(o.error)}</div>`;
+  const fixed = o.summary?.fixed || {};
+  const chips = Object.entries(fixed).sort((a, b) => b[1].free - a[1].free).map(([m, s]) =>
+    `<div class="orl-chip ${s.free ? "" : "zero"}"><strong>${s.free}<small style="font-size:11px;color:#557d66"> / ${s.total}</small></strong><span>${esc(m)} free${s.free ? ` · ≤${s.max_one_node} on one node` : ""}</span></div>`).join("");
+  html += `<div class="orl-chips">${chips || '<div class="empty">No fixed-cost nodes found.</div>'}</div>`;
+  const rows = o.rows || [];
+  for (const [b, [title, sub]] of Object.entries(ORL_BUCKETS)) {
+    const br = rows.filter(r => r.bucket === b);
+    if (!br.length) continue;
+    const free = br.reduce((n, r) => n + r.free, 0);
+    if (b === "fixed") {
+      html += `<div class="sub-head">${title} <span>${sub}</span></div>` + orlTable(br.filter(r => r.free), false);
+      const busy = br.filter(r => !r.free);
+      if (busy.length) html += `<details class="lb" data-keep="orl-busy"><summary>${busy.length} fixed-cost nodes fully in use<span>${busy.map(r => esc(r.node)).join(" · ")}</span></summary>${orlTable(busy, false)}</details>`;
+    } else {
+      html += `<details class="lb" data-keep="orl-${b}"><summary>${title} · ${free} free<span>${sub}</span></summary>${orlTable(br, b === "excluded")}</details>`;
+    }
+  }
+  return html;
+}
+function renderOpenrelay() {
+  const o = data && data.openrelay;
+  $("orl-count").textContent = o && o.ok ? `${o.free_fixed} free` : "";
+  $("orl-sub").textContent = "Fixed-cost capacity (already paid for) that the infra org can use right now · orl, every 2 min" + (o && o.generated ? ` · as of ${o.generated.slice(11, 16)}` : "");
+  $("openrelay").innerHTML = openrelayMarkup(o);
+}
+
 function show(id, on) { $(id).hidden = !on; }
 function keepOpen(fn) {
   const open = new Set([...document.querySelectorAll('details[open][data-keep]')].map(el => el.dataset.keep));
@@ -646,6 +694,7 @@ function render() {
   $("metrics").innerHTML = host ? hostMetricsMarkup(c) : metricsMarkup(c, local);
 
   keepOpen(() => {
+    renderOpenrelay();  // cluster-independent: shown on every tab
     // jobs
     const q = $("job-search").value.toLowerCase();
     const jobs = (c.jobs || []).filter(j => Object.values(j).join(" ").toLowerCase().includes(q));
