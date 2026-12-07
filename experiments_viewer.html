@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>experiment index</title>
+<style>
+:root { --bg:#05060a; --panel:#0a0d17; --panel2:#101525; --rule:#1e2940; --cyan:#00f0ff; --mag:#ff2bd6; --amber:#ffb000; --ink:#d9e4f3; --dim:#7986a0; --mono:"JetBrains Mono","Fira Code","SF Mono",Menlo,Consolas,monospace; }
+* { box-sizing:border-box; }
+html,body { margin:0; min-height:100%; background:var(--bg); color:var(--ink); font:12px/1.5 var(--mono); }
+body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:20; background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,240,255,.017) 2px 3px); }
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+a { color:var(--cyan); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.topbar { min-height:62px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:10px 20px; background:#090c15; border-bottom:1px solid rgba(0,240,255,.55); box-shadow:0 2px 18px rgba(0,240,255,.12); }
+.brand { display:flex; align-items:center; gap:11px; white-space:nowrap; }
+.brandmark { width:20px; height:20px; border:1px solid var(--cyan); box-shadow:0 0 12px rgba(0,240,255,.45); transform:rotate(45deg); }
+.brand strong { display:block; color:var(--cyan); font-size:13px; letter-spacing:.14em; font-weight:600; text-shadow:0 0 10px rgba(0,240,255,.5); }
+.brand small { display:block; color:var(--dim); font-size:10px; letter-spacing:.11em; }
+.menu { display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-left:auto; }
+.menu a { color:var(--dim); border:1px solid transparent; padding:6px 10px; white-space:nowrap; }
+.menu a:hover { color:var(--cyan); border-color:var(--rule); text-decoration:none; }
+.menu a.active { color:var(--cyan); border-color:var(--cyan); background:rgba(0,240,255,.08); }
+.wrap { max-width:1600px; padding:24px 22px 90px; margin:0 auto; }
+.page-head { display:flex; align-items:end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+h1 { margin:0; color:var(--ink); font-size:20px; font-weight:500; letter-spacing:.04em; }
+.kicker { color:var(--mag); font-size:10px; letter-spacing:.16em; margin-bottom:3px; }
+.subtitle { margin:6px 0 0; color:var(--dim); }
+.stats { display:flex; gap:18px; flex-wrap:wrap; color:var(--dim); }
+.stats b { color:var(--cyan); font-weight:500; font-size:17px; }
+.filters { display:flex; align-items:end; gap:9px; flex-wrap:wrap; padding:13px; border:1px solid var(--rule); background:var(--panel); margin-bottom:14px; }
+.filter { display:flex; flex-direction:column; gap:5px; color:var(--dim); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+.filter input,.filter select { height:33px; min-width:135px; padding:5px 8px; border:1px solid #2b3853; border-radius:0; background:#080c16; color:var(--ink); outline:none; letter-spacing:0; text-transform:none; }
+.filter input:focus,.filter select:focus { border-color:var(--cyan); }
+.filter.search { flex:1 1 270px; }
+.filter.search input { width:100%; }
+.filter.target { margin-left:auto; }
+.filter.target select { border-color:rgba(255,43,214,.45); max-width:260px; }
+.meta { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--dim); font-size:11px; margin:0 0 13px; }
+.meta .warn { color:var(--amber); }
+.group { margin-top:20px; }
+.group-title { display:flex; align-items:baseline; gap:10px; margin:0 0 7px; color:var(--mag); font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.12em; }
+.group-title span { color:var(--dim); letter-spacing:0; text-transform:none; }
+.table-scroll { overflow-x:auto; border:1px solid var(--rule); background:var(--panel); }
+table { border-collapse:collapse; width:100%; min-width:1050px; }
+th,td { padding:8px 10px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle; }
+th { color:var(--dim); font-size:10px; font-weight:400; letter-spacing:.1em; white-space:nowrap; background:#0e1220; }
+tr:last-child td { border-bottom:0; }
+tbody tr:hover td { background:rgba(0,240,255,.04); }
+.name { min-width:310px; max-width:490px; }
+.name strong { display:block; color:var(--ink); font-weight:500; font-size:12px; white-space:normal; line-height:1.4; }
+.name .summary { color:var(--dim); font-size:11px; max-width:470px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.name .extras { margin-top:3px; color:var(--dim); font-size:10px; }
+.name .extras a { margin-right:8px; }
+.chip { display:inline-block; border:1px solid var(--rule); padding:2px 6px; font-size:10px; white-space:nowrap; color:var(--dim); }
+.chip.live { color:var(--cyan); border-color:rgba(0,240,255,.45); box-shadow:0 0 8px rgba(0,240,255,.1); }
+.chip.pending { color:var(--amber); border-color:rgba(255,176,0,.4); }
+.chip.failed { color:var(--mag); border-color:rgba(255,43,214,.4); }
+.cluster,.job,.date,.number { white-space:nowrap; color:var(--dim); }
+.job { max-width:140px; overflow:hidden; text-overflow:ellipsis; }
+.number { text-align:right; font-variant-numeric:tabular-nums; }
+.idea-cell { min-width:185px; }
+.idea-cell select { max-width:210px; width:100%; padding:5px 7px; color:var(--ink); background:#090d18; border:1px solid #2b3853; }
+.idea-cell select:focus { border-color:var(--cyan); }
+.idea-cell select.saving { opacity:.55; }
+.link-action { margin-top:4px; padding:2px 5px; border:1px solid rgba(255,43,214,.45); color:var(--mag); background:transparent; font-size:10px; }
+.link-action:hover { background:rgba(255,43,214,.12); }
+.empty,.error { padding:22px; border:1px dashed var(--rule); color:var(--dim); text-align:center; }
+.error { color:var(--amber); border-color:var(--amber); }
+@media (max-width:760px) { .topbar { padding:10px 12px; gap:8px; } .menu { margin-left:0; width:100%; } .wrap { padding:17px 10px 50px; } .filter.target { margin-left:0; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brandmark"></span><span><strong>// EXPERIMENT INDEX</strong><small>IDEAS → EXPERIMENTS → JOBS</small></span></div><nav class="menu" aria-label="Dashboards"><a href="/ideas">Ideas</a><a class="active" aria-current="page" href="/experiments">Experiments</a><a href="/jobs">Live clusters / GPUs</a></nav></header>
+<div class="wrap">
+  <div class="page-head"><div><div class="kicker">// RESEARCH ACTIVITY</div><h1>Experiment index</h1><p class="subtitle">Saved experiments and jobs observed by the live cluster dashboard.</p></div><div class="stats"><span><b id="total">—</b> experiments</span><span><b id="active">—</b> live now</span><span><b id="linked">—</b> linked to ideas</span></div></div>
+  <div class="filters">
+    <label class="filter search">Search<input id="search" type="search" placeholder="Name, job, tag, task, summary…" autocomplete="off"></label>
+    <label class="filter">Status<select id="status"><option value="">All statuses</option></select></label>
+    <label class="filter">Cluster<select id="cluster"><option value="">All clusters</option></select></label>
+    <label class="filter">Source<select id="source"><option value="">All sources</option><option value="ledger">Saved experiments</option><option value="job">Observed jobs</option></select></label>
+    <label class="filter">Idea<select id="idea-filter"><option value="">All ideas</option><option value="linked">Linked</option><option value="unlinked">Unlinked</option></select></label>
+    <label class="filter">Group by<select id="group"><option value="">No grouping</option><option value="status">Status</option><option value="cluster">Cluster</option><option value="idea">Idea</option><option value="source">Source</option><option value="month">Month</option></select></label>
+    <label class="filter target">Quick link into<select id="target"><option value="">Choose an idea…</option></select></label>
+  </div>
+  <div class="meta"><span id="shown">Loading experiments…</span><span id="refresh">Live jobs refresh every 30 seconds</span></div>
+  <div id="results"></div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let experiments=[],ideas=[],links={},loading=false;
+const params=new URLSearchParams(location.search);
+const targetFromUrl=params.get("idea")||"";
+let initialFilters=true;
+$("search").value=params.get("q")||"";
+function element(tag,cls,text) { const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=text; return e; }
+function option(value,label) { const e=element("option","",label);e.value=value;return e; }
+function dateText(value) { if(!value)return "—"; const d=new Date(value);return Number.isNaN(d.getTime())?value.slice(0,16):d.toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}); }
+function ideaName(id) { return ideas.find(x=>x.id===id)?.title || "Untitled idea"; }
+function statusText(exp) { return exp.live_state || (exp.source==="job"&&!exp.live?"last seen "+(exp.status||"unknown"):(exp.status||"unknown")); }
+function statusClass(exp) { const s=statusText(exp).toLowerCase();return exp.live&&s==="running"?"live":s==="pending"?"pending":/fail|kill|cancel|died|error/.test(s)?"failed":""; }
+function fillOptions(select,values,label) { const old=select.value;select.replaceChildren(option("",label));for(const value of values)select.append(option(value,value));select.value=old; }
+function setupFilters() {
+  fillOptions($("status"),[...new Set(experiments.map(statusText))].sort(),"All statuses");
+  fillOptions($("cluster"),[...new Set(experiments.map(x=>x.cluster||"unknown"))].sort(),"All clusters");
+  const oldFilter=$("idea-filter").value,oldTarget=$("target").value;
+  $("idea-filter").replaceChildren(option("","All ideas"),option("linked","Linked"),option("unlinked","Unlinked"));
+  $("target").replaceChildren(option("","Choose an idea…"));
+  for(const idea of ideas) { $("idea-filter").append(option(idea.id,idea.title||"Untitled idea")); $("target").append(option(idea.id,idea.title||"Untitled idea")); }
+  $("idea-filter").value=oldFilter;
+  $("target").value=initialFilters?targetFromUrl:oldTarget;
+  initialFilters=false;
+}
+function filtered() {
+  const q=$("search").value.trim().toLowerCase(),status=$("status").value,cluster=$("cluster").value,source=$("source").value,idea=$("idea-filter").value;
+  return experiments.filter(exp=>{
+    if(status&&statusText(exp)!==status)return false;
+    if(cluster&&(exp.cluster||"unknown")!==cluster)return false;
+    if(source&&exp.source!==source)return false;
+    const linked=links[exp.id]||"";
+    if(idea==="linked"&&!linked||idea==="unlinked"&&linked||idea&&!['linked','unlinked'].includes(idea)&&linked!==idea)return false;
+    if(!q)return true;
+    return [exp.title,exp.summary,exp.cluster,exp.status,exp.task,exp.job_id,exp.question_id,...(exp.tags||[])].join(" ").toLowerCase().includes(q);
+  });
+}
+function groupName(exp,group) {
+  if(group==="status")return statusText(exp);
+  if(group==="cluster")return exp.cluster||"unknown";
+  if(group==="source")return exp.source==="ledger"?"Saved experiments":"Observed jobs";
+  if(group==="idea")return links[exp.id]?ideaName(links[exp.id]):"Unlinked";
+  if(group==="month")return (exp.updated||exp.created||"").slice(0,7)||"Unknown date";
+  return "All experiments";
+}
+async function assign(expId,ideaId,control) {
+  if(control)control.disabled=true;
+  try {
+    const response=await fetch("/api/experiment-links",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({experiment_id:expId,idea_id:ideaId||null})});
+    const data=await response.json(); if(!response.ok)throw new Error(data.error||"Could not save link");
+    links=data.links; render();
+  } catch(error) { $("refresh").textContent=error.message; $("refresh").classList.add("warn"); if(control)control.disabled=false; }
+}
+function makeRow(exp) {
+  const tr=element("tr");
+  const name=element("td","name");name.append(element("strong","",exp.title));
+  if(exp.summary)name.append(element("div","summary",exp.summary));
+  const extras=element("div","extras");
+  if(exp.wandb_url&&/^https:\/\//.test(exp.wandb_url)){const a=element("a","","wandb ↗");a.href=exp.wandb_url;a.target="_blank";a.rel="noopener noreferrer";extras.append(a);}
+  if(exp.tags?.length)extras.append(element("span","",exp.tags.slice(0,5).map(t=>"#"+t).join("  ")));
+  if(extras.childNodes.length)name.append(extras);
+  tr.append(name);
+  tr.append(element("td","",exp.source==="ledger"?"saved":"observed"));
+  const state=element("td");state.append(element("span","chip "+statusClass(exp),statusText(exp)));tr.append(state);
+  tr.append(element("td","cluster",exp.cluster||"—"));
+  tr.append(element("td","job",exp.job_id||"—"));
+  tr.append(element("td","number",exp.iteration==null?"—":String(exp.iteration)+(exp.max_iterations?"/"+exp.max_iterations:"")));
+  tr.append(element("td","number",exp.success==null?"—":Number(exp.success).toFixed(3)));
+  tr.append(element("td","date",dateText(exp.updated)));
+  const cell=element("td","idea-cell"),sel=element("select");sel.setAttribute("aria-label","Idea for "+exp.title);sel.append(option("","No idea"));
+  for(const idea of ideas)sel.append(option(idea.id,idea.title||"Untitled idea"));
+  sel.value=links[exp.id]||"";
+  sel.addEventListener("change",()=>assign(exp.id,sel.value,sel));cell.append(sel);
+  if(links[exp.id]) {const open=element("a","","open idea ↗");open.href="/ideas?idea="+encodeURIComponent(links[exp.id]);open.style.cssText="display:block;margin-top:4px;font-size:10px;";cell.append(open);}
+  const target=$("target").value;
+  if(target&&links[exp.id]!==target) {const quick=element("button","link-action","＋ Link to selected idea");quick.addEventListener("click",()=>assign(exp.id,target,quick));cell.append(quick);}
+  tr.append(cell);return tr;
+}
+function makeGroup(name,rows) {
+  const section=element("section","group");const heading=element("h2","group-title",name);heading.append(element("span","",rows.length+" item"+(rows.length===1?"":"s")));section.append(heading);
+  const scroll=element("div","table-scroll"),table=element("table"),head=element("thead"),hr=element("tr");
+  for(const label of ["EXPERIMENT","SOURCE","STATUS","CLUSTER","JOB","ITER","SUCCESS","UPDATED","LINKED IDEA"])hr.append(element("th","",label));
+  head.append(hr);table.append(head);const body=element("tbody");for(const exp of rows)body.append(makeRow(exp));table.append(body);scroll.append(table);section.append(scroll);return section;
+}
+function render() {
+  $("total").textContent=String(experiments.length);
+  $("active").textContent=String(experiments.filter(x=>x.live).length);
+  $("linked").textContent=String(Object.keys(links).filter(id=>experiments.some(x=>x.id===id)).length);
+  const rows=filtered(),root=$("results");root.replaceChildren();
+  $("shown").textContent=`Showing ${rows.length} of ${experiments.length} experiments`;
+  if(!rows.length) {root.append(element("div","empty","No experiments match these filters."));return;}
+  const group=$("group").value,groups=new Map();for(const exp of rows){const name=groupName(exp,group);if(!groups.has(name))groups.set(name,[]);groups.get(name).push(exp);}
+  for(const [name,items] of groups)root.append(makeGroup(name,items));
+}
+async function refresh() {
+  if(loading)return;loading=true;
+  try {
+    const [catalog,ideaData,linkData]=await Promise.all([fetch("/api/experiments",{cache:"no-store"}),fetch("/api/ideas",{cache:"no-store"}),fetch("/api/experiment-links",{cache:"no-store"})]);
+    if(!catalog.ok||!ideaData.ok||!linkData.ok)throw new Error("Could not load the experiment list or idea links");
+    experiments=(await catalog.json()).experiments||[];ideas=(await ideaData.json()).nodes||[];links=(await linkData.json()).links||{};
+    setupFilters();render();$("refresh").textContent="Live jobs refresh every 30 seconds";$("refresh").classList.remove("warn");
+  } catch(error) {$("refresh").textContent=error.message;$("refresh").classList.add("warn");if(!experiments.length)$("results").replaceChildren(element("div","error",error.message));}
+  finally {loading=false;}
+}
+for(const id of ["search","status","cluster","source","idea-filter","group","target"])$(id).addEventListener(id==="search"?"input":"change",render);
+refresh();setInterval(refresh,30000);
+</script>
+</body>
+</html>

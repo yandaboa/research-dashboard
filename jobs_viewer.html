@@ -1,138 +1,231 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>live jobs</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060c12">
+<title>Cluster Observatory // live jobs</title>
 <style>
-  :root {
-    --bg: #05060a; --panel: #0a0c14; --rule: #14182a;
-    --cyan: #00f0ff; --mag: #ff2bd6; --amber: #ffb000; --dim: #5c6480; --ink: #c9d1e6;
-    --mono: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 var(--mono); }
-  body::after {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,240,255,0.025) 2px 3px);
-  }
-  a { color: var(--cyan); }
-  .wrap { max-width: 1400px; margin: 0 auto; padding: 18px 20px 60px; }
+/* ---- cluster-observatory static/style.css (github.com/aditya0shah/cluster-observatory @6289d5a) ---- */
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20332e;background:#f5f6f2;font-size:14px;--green:#23664e;--muted:#77827c;--line:#e1e6dd}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #a5c787;outline-offset:3px}.shell{display:grid;grid-template-columns:235px 1fr;min-height:100vh}aside{background:#122822;color:#e6eadd;padding:40px 22px;position:fixed;width:235px;height:100vh;display:flex;flex-direction:column}.brand{display:flex;gap:12px;align-items:center;color:#d9e7c2;text-decoration:none;font-size:32px}.brand span{font-size:12px;font-weight:650;line-height:1.5;letter-spacing:2px}.nav-label{font-size:9px;letter-spacing:1.8px;color:#899e94;margin:65px 12px 16px}nav{display:grid;gap:9px}.tab{border:0;background:transparent;text-align:left;color:#9fafaa;padding:15px 12px;border-radius:6px;display:flex;align-items:center;gap:12px}.tab span{font-family:monospace;font-size:11px;color:#738b7e}.tab.active{background:#294136;color:#edf0dc}.tab i{width:6px;height:6px;border-radius:50%;background:#8a928a;margin-left:auto}.tab i.online{background:#bcdb8b}.aside-bottom{margin-top:auto;font-size:12px;line-height:2}.aside-bottom small{color:#93a69b;font-size:10px;padding-left:14px}.route-dot{display:inline-block;width:5px;height:5px;background:#c0db8c;border-radius:50%;margin-right:6px}main{grid-column:2;max-width:1800px;padding:42px 46px;width:100%}.eyebrow{font-size:9px;letter-spacing:2px;color:#758579;margin-bottom:14px}.title-row{display:flex;justify-content:space-between;align-items:center}h1{font-size:38px;font-weight:500;letter-spacing:-1.5px;margin:0}h2{font-size:16px;font-weight:600;margin:0 0 5px}p{color:var(--muted);font-size:12px;line-height:1.6;margin:6px 0}.outline{background:transparent;border:1px solid #cbd3c5;border-radius:5px;padding:10px 15px;color:#365041;white-space:nowrap}.outline:hover{background:#e9eee1}.outline:disabled{opacity:.5;cursor:wait}#connection{margin:20px 0 24px;border-top:1px solid var(--line);padding-top:12px;font-size:11px;color:#637461}.status-dot{display:inline-block;background:#63934d;height:6px;width:6px;border-radius:50%;margin-right:7px}.warning{background:#fff1d6;border:1px solid #e7d5ad;padding:14px 16px!important;border-radius:5px;color:#755d27!important;line-height:1.7;overflow-wrap:anywhere}code{font:11px ui-monospace,monospace;white-space:pre-wrap}.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:26px}.metric{background:#fff;border:1px solid var(--line);border-radius:7px;padding:21px}.metric:first-child{background:#e8eddf;border-color:#d4dfc7}.metric-label{font-size:10px;color:#6e7d6b;text-transform:uppercase;letter-spacing:1px}.metric-value{font-size:36px;font-weight:450;letter-spacing:-1px;margin-top:14px}.metric-sub{font-size:10px;color:#88917e;margin-top:6px}.panel{background:#fff;border:1px solid var(--line);border-radius:7px;margin-bottom:23px;overflow:hidden}.section-head{padding:23px 24px 17px;display:flex;gap:20px;align-items:center;justify-content:space-between}.section-head p{margin:0;font-size:11px}.section-head label{font-size:11px;color:#72816c;white-space:nowrap}.search{display:flex;gap:8px;border:1px solid var(--line);border-radius:4px;padding:8px 10px}.search input{border:0;max-width:130px;outline:none;font-size:11px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px;text-align:left}th{font-weight:500;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#86917f;background:#f8f9f5;padding:12px 22px;border-block:1px solid #ecede7}td{padding:16px 22px;border-bottom:1px solid #f0f1ec;max-width:340px;overflow-wrap:anywhere}tr:last-child td{border-bottom:0}.job-name{font-weight:550;line-height:1.6;max-width:280px}.secondary{display:block;font-size:10px;color:#89917f;margin-top:4px}.badge{display:inline-block;font-size:9px;letter-spacing:.2px;border-radius:4px;background:#edf0e8;color:#69825b;padding:5px 7px}.badge.running,.badge.completed{background:#edf4e8;color:#4b7a3c}.badge.pending{background:#fcf1db;color:#a17b2c}.badge.failed,.badge.out_of_memory,.badge.timeout{background:#fbece6;color:#a56449}.count{font-size:10px;background:#edf0e6;padding:2px 6px;border-radius:3px;margin-left:5px}.availability{padding:0 24px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.partition{border:1px solid #e7eade;border-radius:5px;padding:16px}.partition-top{display:flex;justify-content:space-between;gap:10px;font-size:12px}.partition-top span{font-family:ui-monospace,monospace;font-size:10px;color:#80906c}.bar{height:5px;border-radius:3px;background:#ebeee5;margin:17px 0 10px;overflow:hidden}.bar-fill{height:100%;background:#a4bb7f}.partition-stats{display:flex;justify-content:space-between;gap:8px;color:#7c8773;font-size:10px}.partition strong{color:#526744;font-weight:550}.footnote{font-size:10px;color:#919785;padding:0 24px 19px;line-height:1.6}.bottom-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:23px}.storage-results{padding:0 24px 24px}.storage-results pre{font-size:10px;line-height:1.7;overflow:auto;background:#f5f7f0;padding:14px;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}.storage-results h3{font-size:11px;font-weight:500}.accounts{padding:0 24px 24px;display:flex;flex-wrap:wrap;gap:7px}.account{font-size:10px;border:1px solid #e4e8dc;padding:8px;border-radius:4px}.empty{padding:22px;color:#919b85;font-size:12px}footer{display:flex;justify-content:space-between;color:#94a087;font-size:10px;padding:6px 0 15px}footer span:first-child{letter-spacing:.5px}@media(min-width:1500px){main{padding:45px 60px}}@media(max-width:1100px){.shell{grid-template-columns:185px 1fr}aside{width:185px;padding:30px 14px}main{padding:30px 24px}.metrics{gap:8px}.metric{padding:15px}.bottom-grid{grid-template-columns:1fr}.section-head{padding:18px}.availability{padding:0 18px 15px}td,th{padding:12px 16px}}@media(max-width:760px){.shell{display:block}aside{position:static;width:auto;height:auto;padding:18px 20px}.brand{font-size:24px}.brand span{font-size:9px}.nav-label,.aside-bottom{display:none}nav{display:flex;margin-top:18px}.tab{flex:1;padding:12px}main{padding:25px 16px}h1{font-size:32px}.metrics{grid-template-columns:repeat(2,1fr)}.metric:last-child{grid-column:span 2}.metric-value{font-size:30px;margin-top:8px}.section-head{align-items:flex-start;flex-wrap:wrap}.availability{grid-template-columns:1fr}footer{gap:20px;line-height:1.6}.title-row{gap:15px}}
 
-  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 10px;
-    border-bottom: 1px solid var(--cyan); box-shadow: 0 1px 12px rgba(0,240,255,0.35); margin-bottom: 22px; }
-  header h1 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: 0.08em; color: var(--cyan);
-    text-shadow: 0 0 8px rgba(0,240,255,0.7); }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
-    animation: pulse 1.6s ease-in-out infinite; }
-  .dot.stale { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: none; }
-  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
-  .age { color: var(--dim); font-size: 12px; }
-  .spacer { flex: 1; }
-  .count { color: var(--dim); font-size: 12px; }
-  .count b { color: var(--mag); font-weight: 500; }
-  .count a { color: var(--dim); text-decoration: none; margin-left: 10px; }
-  .count a:hover { color: var(--cyan); }
+progress.bar{display:block;width:100%;border:0;appearance:none}progress.bar::-webkit-progress-bar{background:#ebeee5}progress.bar::-webkit-progress-value{background:#a4bb7f}progress.bar::-moz-progress-bar{background:#a4bb7f}
+/* Observatory / midnight terminal theme */
+:root{color-scheme:dark;--green:#60ffd1;--muted:#7896a0;--line:#1c3640;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#060c12;color:#d3e5eb}body{background:radial-gradient(ellipse at 85% 0%,#10232d66,transparent 48%),#060c12}body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.09;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#79c5dd18 3px,#79c5dd18 4px)}aside{background:linear-gradient(180deg,#0a1820,#070f16);border-right:1px solid #203843;color:#a4d1df}.brand{color:#62ffd5;text-shadow:0 0 22px #45f6d640}.brand span{font-size:11px;letter-spacing:2.4px}.nav-label{color:#537382;letter-spacing:1.5px}.tab{border:1px solid transparent;color:#7898a6;border-radius:2px}.tab span{color:#4d7a8d}.tab.active{background:#102b32;border:1px solid #28544f;color:#78ffdc;box-shadow:inset 2px 0 #62ffd5}.tab i{background:#45616e}.tab i.online{background:#64ffd0;box-shadow:0 0 8px #64ffd0}.aside-bottom{color:#7ed4cb}.aside-bottom small{color:#557681}.route-dot{background:#62ffd5;box-shadow:0 0 8px #62ffd5}.eyebrow{color:#53a0b3;font-size:9px;letter-spacing:2px}.title-row h1{font-weight:600;letter-spacing:-1.7px;color:#e6f6fa;text-shadow:0 0 35px #78d6ff18}.title-row h1::before{content:"~/";font-size:.7em;color:#54f6cc;margin-right:9px}p{color:#718f9d}.outline{border-color:#315962;border-radius:2px;color:#71eacb;background:#0c1b24;font-size:11px;text-transform:uppercase;letter-spacing:.5px}.outline:hover{background:#14372f;border-color:#5be7c3;box-shadow:0 0 14px #5be7c312}.outline:disabled{opacity:.45}#connection{color:#65a99c;border-top-color:#20343e;font-size:10px}.status-dot{background:#61ffd4;box-shadow:0 0 8px #61ffd4;animation:signal 3s infinite}.warning{background:#241e10!important;border-color:#69552b!important;color:#eac77a!important}.metrics{gap:12px}.metric{background:linear-gradient(145deg,#101f2a,#0a141e);border-color:#213b49;border-radius:2px;position:relative;overflow:hidden}.metric::after{content:"";position:absolute;right:0;top:0;width:18px;height:18px;border-top:2px solid #437689;border-right:2px solid #437689}.metric:first-child{background:linear-gradient(145deg,#102b2a,#0a1c22);border-color:#2e5c55}.metric:first-child::after{border-color:#62ffd5}.metric-label{font-size:9px;color:#75a7b7;letter-spacing:1px}.metric-value{font-size:38px;color:#80fbd8;text-shadow:0 0 24px #62ffd524;font-weight:450}.metric:nth-child(2) .metric-value{color:#69d9ff}.metric:nth-child(3) .metric-value{color:#9eafff}.metric:nth-child(5) .metric-value{color:#f0c879}.metric-sub{color:#517786;font-size:9px}.panel{background:#0b151e;border-color:#203642;border-radius:2px;box-shadow:0 8px 24px #00000018}.section-head{background:linear-gradient(90deg,#10222c55,transparent);border-bottom:1px solid #17303b;margin-bottom:12px}.section-head h2{color:#c9e7ef;font-size:13px;font-weight:500;letter-spacing:.3px}.section-head h2::before{content:"// ";color:#3fb598}.section-head p{font-size:10px;color:#62818f}.section-head label{color:#6b9ba7}.search{border-color:#25434f;border-radius:2px;background:#08121a;color:#5eacbb}.search input{background:transparent;color:#a3d4e0}.search input::placeholder{color:#4e7181}th{background:#0c1d28;border-color:#1c3341;color:#527e91;font-size:9px;letter-spacing:1px}td{border-bottom-color:#152b36;color:#92b6c5;font-size:10px}tbody tr:hover{background:#10222b}.job-name{color:#bbd8e1;font-size:10px;font-weight:400}.secondary{color:#4c7789;font-size:9px}.badge{background:#152b3c;color:#73a5c2;border:1px solid #24455a;border-radius:2px;font-size:8px;letter-spacing:.7px}.badge.running,.badge.completed{background:#102c25;color:#69e6b5;border-color:#285040}.badge.pending{background:#2a2315;color:#e2b663;border-color:#5a4726}.badge.failed,.badge.out_of_memory,.badge.timeout{background:#301c26;color:#f196b0;border-color:#613246}.count{background:#15313b;color:#6ce9ca;border:1px solid #254c53;border-radius:2px;font-size:9px}.partition{background:#0c1923;border-color:#1c3745;border-radius:2px}.partition-top strong{color:#96c9dc;font-weight:400}.partition-top span{color:#4b8195;font-size:9px}.partition-stats{color:#527e90;font-size:9px}.partition strong{color:#79e7c5}.bar{background:#142b38}.bar-fill{background:#61e0bd;box-shadow:0 0 8px #61e0bd44}progress.bar::-webkit-progress-bar{background:#152b38}progress.bar::-webkit-progress-value{background:linear-gradient(90deg,#2b7785,#66f1c5);box-shadow:0 0 10px #66f1c533}progress.bar::-moz-progress-bar{background:#66f1c5}.footnote{color:#456a7a;font-size:9px}.storage-results pre{background:#061017;border:1px solid #1c3945;border-left:2px solid #3d9988;border-radius:0;color:#79c9ad;font-size:10px}.storage-results h3{color:#6595a3;font-size:10px}.accounts{gap:8px}.account{background:#0b1c27;border-color:#23404d;border-radius:2px;color:#82b9ce;font-size:9px}.empty{color:#52778a;font-size:11px}footer{color:#3e697b;font-size:9px}footer span:first-child{color:#58a397}input[type=checkbox]{accent-color:#63f8ce}button:focus-visible,input:focus-visible{outline-color:#67e6d0}::selection{background:#225e60;color:#afffe2}::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-track{background:#09131c}::-webkit-scrollbar-thumb{background:#284351;border-radius:2px}@keyframes signal{0%,100%{opacity:1}50%{opacity:.45}}@media(prefers-reduced-motion:reduce){.status-dot{animation:none}body::before{display:none}}
+.availability{display:block}.allocation-group{border:1px solid #23424e;margin:3px 0 20px;background:#0a1720}.allocation-group-head{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(90deg,#173630,#0d212c);padding:16px 20px;border-bottom:1px solid #2a4b53}.allocation-group-head h3{margin:0;font-size:16px;color:#7df3d2;font-weight:500}.allocation-group-head h3::before{content:"@";color:#3c9988;margin-right:5px}.allocation-group-head>span{font-size:10px;color:#7ba9b5}.allocation-table th{font-size:8px;padding:12px 16px}.allocation-table td{font-variant-numeric:tabular-nums;padding:13px 16px}.allocation-table tbody tr:hover{background:transparent}.allocation-table .allocation-partition{min-width:190px;background:#0e202a;border-right:1px solid #213b46;vertical-align:middle}.allocation-partition strong{color:#b0d4e1;font-weight:500;font-size:12px}.allocation-partition .bar{margin:13px 0 7px;max-width:190px}.allocation-state{font-size:9px;color:#65d0b1}.free-value{color:#7af0c4;font-size:12px!important;font-weight:600;background:#10302944}.exhausted{color:#e0ae66!important}.allocation-table .free-value.exhausted{background:#46320f22}.checkpoint-summary{display:flex;align-items:center;gap:15px;flex-wrap:wrap;border:1px dashed #34505e;padding:18px;margin:0 0 8px}.checkpoint-summary strong{font-size:12px;font-weight:500;color:#91b9cf}.checkpoint-summary>.checkpoint-resource{font-size:11px;color:#81a7b7}.checkpoint-summary p{flex-basis:100%;font-size:10px;margin:0;color:#638493}@media(max-width:760px){.allocation-group-head{align-items:flex-start;flex-direction:column;gap:8px;padding:14px}.allocation-table td,.allocation-table th{white-space:nowrap;padding:11px 13px}.allocation-table .allocation-partition{min-width:180px}}
+.storage-label{color:#668f9f;font-size:9px;letter-spacing:1px;margin:10px 0 13px}.personal-storage{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.personal-storage-card{border:1px solid #2b514d;border-top:2px solid #61d8b9;background:linear-gradient(135deg,#10302966,#0c1c27);padding:17px}.storage-path{color:#81a5b3;font-size:10px;overflow-wrap:anywhere}.personal-storage-value{color:#8affd7;font-size:31px;letter-spacing:-1px;margin:15px 0 10px}.personal-storage-value span{display:block;color:#60ab99;font-size:9px;letter-spacing:.3px;margin-top:5px}.storage-meta{font-size:9px;color:#7199a5;line-height:1.7}.storage-note{font-size:9px;line-height:1.7;color:#557c8b;margin:12px 0 22px}.storage-raw{border-top:1px solid #1c3640;padding-top:16px}.storage-raw summary{color:#6f9aa8;font-size:10px;cursor:pointer}.storage-results .table-wrap td{padding:12px 10px;font-size:9px}.storage-results .table-wrap th{padding:10px;font-size:8px}.bottom-grid{grid-template-columns:1.6fr 1fr}@media(max-width:1100px){.bottom-grid{grid-template-columns:1fr}}
+.storage-percentage{color:#7de7c6;font-size:18px;margin:0 0 12px}.storage-percentage span{display:block;color:#689ba6;font-size:9px;line-height:1.6;margin-top:4px}.storage-percentage.unavailable{font-size:9px;color:#637f8c}
+/* ---- cluster-observatory static/terminal.css ---- */
+/* Control terminal: local assets only, telemetry stays readable. */
+:root{--phosphor:#adff2f;--cyan:#25e9ff;--ink:#020608;--line:#244036;--muted:#728d82;background:var(--ink);color:#c5d7cd;font-family:"SFMono-Regular","Cascadia Code",Consolas,"Liberation Mono",monospace}body{background:radial-gradient(ellipse at 98% 0%,#0d382644,transparent 45%),linear-gradient(135deg,#020608,#050d10)}body::before{position:fixed;inset:0;content:"";z-index:0;opacity:.45;background-image:linear-gradient(#77ff9810 1px,transparent 1px),linear-gradient(90deg,#77ff9810 1px,transparent 1px);background-size:40px 40px;pointer-events:none;mask-image:linear-gradient(to bottom,#000,transparent 90%)}body::after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#00000012 3px,#00000012 4px);opacity:.4}.shell{position:relative;z-index:1}aside{background:#040b0e;border-right:1px solid #2d563e;box-shadow:8px 0 50px #0008;padding-top:33px}.brand{color:var(--phosphor);text-shadow:0 0 18px #adff2f33}.brand span{font-size:11px;letter-spacing:2px}.nav-label{border-top:1px solid #21342b;padding-top:18px;margin-top:45px;font-size:9px;color:#577c63}.tab{border-radius:0;padding:17px 12px;color:#6d9981;border-left:2px solid #182d23}.tab span{color:#46705c}.tab.active{color:#c4ff75;background:linear-gradient(90deg,#adff2f18,transparent);border-color:#31502d;border-left-color:var(--phosphor);box-shadow:0 0 20px #adff2f07}.tab.active::after{content:">";color:var(--phosphor);font-weight:700}.tab i.online{background:var(--phosphor);box-shadow:0 0 10px #adff2f88}.aside-bottom{border-top:1px solid #223b2d;padding-top:15px;color:#a3c97f;letter-spacing:.5px}.aside-bottom small{font-size:9px;color:#527b67}.route-dot{background:var(--phosphor);box-shadow:0 0 9px #adff2f66}main{padding-top:34px}.eyebrow{border:1px solid #2c5139;background:#0b1b12;display:inline-block;padding:7px 10px;color:#a2d57d;font-size:9px;letter-spacing:1.8px;margin-bottom:20px}.title-row h1{font-size:46px;font-weight:650;color:#e0ffcd;letter-spacing:-2px;text-shadow:0 0 28px #a4ff4f22}.title-row h1::before{content:">_ ";font-size:.68em;color:var(--phosphor);letter-spacing:-2px}.title-row p{font-size:11px;color:#72987f;letter-spacing:.4px}.outline{color:var(--phosphor);border-color:#577a34;background:#0e180b;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));padding:11px 16px;letter-spacing:1px;font-size:10px}.outline:hover{background:#1a3212;border-color:var(--phosphor);box-shadow:0 0 16px #adff2f22}.outline:active{transform:translateY(1px)}#connection{border-color:#284c36;color:#8fb77c;letter-spacing:.4px;font-size:10px;padding:13px 0;margin-top:18px}.status-dot{background:var(--phosphor);box-shadow:0 0 10px #adff2f77}.metrics{gap:12px}.metric{border:1px solid #294635;background:linear-gradient(145deg,#0d1911f2,#050d10f5);border-radius:0;padding:19px 21px 20px;box-shadow:inset 0 1px #7cba5010}.metric:first-child{background:linear-gradient(135deg,#1c2f14cc,#081008);border-color:#638638}.metric::after{border-top-color:#5f8e42;border-right-color:#5f8e42;width:12px;height:12px}.metric::before{content:"";position:absolute;left:0;bottom:0;width:12px;height:12px;border-left:2px solid #426a31;border-bottom:2px solid #426a31}.metric:first-child::after{border-color:var(--phosphor)}.metric-label{color:#769c68;font-size:9px;letter-spacing:1.1px}.metric-value{font-size:43px;color:var(--phosphor);text-shadow:0 0 25px #adff2f22;letter-spacing:-1.7px;font-weight:500;margin-top:15px}.metric:nth-child(2) .metric-value{color:var(--cyan);text-shadow:0 0 24px #25e9ff22}.metric:nth-child(3) .metric-value{color:#bea6ff}.metric:nth-child(4) .metric-value{color:#a6ff86}.metric:nth-child(5) .metric-value{color:#ffd079}.metric-sub{color:#557a62;font-size:9px;line-height:1.6}.panel{border:1px solid #2b463a;background:#06100df5;border-radius:0;box-shadow:0 12px 30px #0003;position:relative}.section-head{border-bottom:1px solid #294c36;background:linear-gradient(90deg,#15281a,#09140f);padding-top:19px;padding-bottom:18px;gap:16px}.section-head h2{font-size:12px;text-transform:uppercase;letter-spacing:1.7px;color:#cbecb5;font-weight:600}.section-head h2::before{content:"[+] ";color:var(--phosphor);font-weight:400}.section-head p{color:#5e866d;font-size:10px;line-height:1.7;margin-top:6px}.section-head>.badge{color:#9ce44c;border-color:#435c2e;background:#15200e;font-size:8px;letter-spacing:.8px}.search{background:#040b08;border-color:#30523b;border-radius:0;color:#709e58}.search input{color:#c3e5ae;font-size:10px}.search input::placeholder{color:#54745e}th{background:#0d1b13;color:#7da469;border-color:#25442f;font-size:9px;letter-spacing:1px;padding-top:13px;padding-bottom:13px}td{border-bottom:1px solid #172c20;color:#9db6a4;font-size:11px;line-height:1.6}.job-name{color:#c7dfcb;font-size:11px;font-weight:400}tbody tr:hover{background:#19311c55}.secondary{font-size:9px;color:#557d66}.badge{border-radius:0;padding:5px 8px;font-size:8px;letter-spacing:1px;background:#111f20;border-color:#284849;color:#7bb5b7}.badge.running,.badge.completed{background:#15270d;color:var(--phosphor);border-color:#436930;box-shadow:inset 2px 0 #adff2f66}.badge.pending{color:#ffce70;background:#2a210c;border-color:#685321}.badge.failed,.badge.timeout,.badge.out_of_memory{color:#ff7b9e;border-color:#6e3042;background:#2c111b}.count{color:var(--phosphor);background:#162812;border-color:#436935;border-radius:0;font-size:9px;padding:2px 7px}.allocation-group{border-color:#2d4b38;background:#07100c;margin-top:4px}.allocation-group-head{background:linear-gradient(90deg,#213b18,#0c1d13);border-bottom-color:#416634;padding:16px 20px}.allocation-group-head h3{color:var(--phosphor);font-size:17px;text-shadow:0 0 14px #adff2f22;letter-spacing:.5px}.allocation-group-head h3::before{color:#679f3e;content:"account::";font-size:10px;margin-right:8px}.allocation-group-head>span{color:#a5c690;font-size:10px}.allocation-table th{background:#0d1e13;color:#6e955c;font-size:8px;line-height:1.7}.allocation-table td{color:#9eba9f;font-size:11px}.allocation-table .allocation-partition{background:linear-gradient(135deg,#10291b88,#081610);border-color:#2a4835}.allocation-partition strong{color:#aeebc1;font-size:12px}.allocation-state{color:#9fe86a;font-size:9px}.free-value{color:var(--phosphor);background:#87e6440a;font-size:14px!important}.exhausted{color:#f5bc5a!important}.allocation-table .free-value.exhausted{background:#8c5d140a}progress.bar{height:4px;border-radius:0}progress.bar::-webkit-progress-bar{background:#203521}progress.bar::-webkit-progress-value{background:linear-gradient(90deg,#3d7948,var(--phosphor));box-shadow:0 0 10px #adff2f22}progress.bar::-moz-progress-bar{background:var(--phosphor)}.checkpoint-summary{background:#081319;border-color:#284d56}.checkpoint-summary strong{color:#76d8df}.checkpoint-summary>.checkpoint-resource{color:#77bfc7}.checkpoint-summary p{color:#4f7e84}.footnote{color:#587d60;font-size:9px;line-height:1.8}.storage-label{font-size:9px;color:#94bd77;letter-spacing:1.5px}.personal-storage-card{position:relative;background:linear-gradient(135deg,#14311f88,#07170e);border-color:#3e6543;border-top:2px solid var(--phosphor);padding:18px}.personal-storage-card::after{content:"USER STORAGE";position:absolute;right:10px;top:9px;color:#36543b;font-size:7px;letter-spacing:1px}.storage-path{color:#7fbc93;font-size:10px;padding-top:9px}.personal-storage-value{font-size:34px;color:#c2ff85;letter-spacing:-1.5px;text-shadow:0 0 22px #adff2f18}.personal-storage-value span{color:#6d9f69;font-size:9px;text-transform:uppercase;letter-spacing:1px}.storage-percentage{font-size:22px;color:var(--cyan)}.storage-percentage span{font-size:9px;color:#679b94;letter-spacing:.3px}.storage-meta{color:#658c6c;font-size:9px}.storage-note{color:#52795b;font-size:9px}.storage-raw{border-color:#29432d}.storage-raw summary{color:#8db36f;letter-spacing:.5px}.storage-results pre{background:#020a06;color:#98c78e;border-color:#294833;border-left-color:#7eb755;border-radius:0;line-height:1.8}.storage-results h3{color:#83ad77}.account{border-color:#294c34;color:#9fc88b;background:#0b1a10;border-radius:0;font-size:9px}.account .secondary{color:#527f5c}.empty{color:#63836b;font-size:11px}.warning{background:#251c08!important;border-color:#756024!important;color:#f1d38b!important}.storage-percentage.unavailable{color:#65866e;font-size:9px}footer{color:#42644c;font-size:9px;letter-spacing:.6px;border-top:1px solid #213a29;padding-top:17px}footer span:first-child{color:#86ae68}::selection{background:#4b741d;color:#e5ffd2}::-webkit-scrollbar-track{background:#030a06}::-webkit-scrollbar-thumb{background:#345538;border-radius:0}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--phosphor);outline-offset:4px}@media(max-width:760px){main{padding-top:23px}.title-row h1{font-size:38px}.eyebrow{font-size:8px;letter-spacing:1px;line-height:1.7}.metric-value{font-size:35px}.metric{padding:17px}.section-head h2{font-size:11px;letter-spacing:1px}.allocation-group-head{padding:13px 16px}.allocation-group-head h3{font-size:15px}.brand{font-size:26px}.nav-label{margin-top:20px}.tab{padding:13px}aside{box-shadow:none}.personal-storage{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){body::after,body::before{display:none}.status-dot{animation:none}}
 
-  section { margin-bottom: 24px; }
-  h2 { margin: 0 0 6px; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--mag); text-shadow: 0 0 6px rgba(255,43,214,0.5); display: flex; gap: 10px; align-items: baseline; }
-  h2 .meta { color: var(--dim); text-transform: none; letter-spacing: 0; font-weight: 400; }
-  .scroll { overflow-x: auto; border: 1px solid var(--rule); background: var(--panel); }
-  table { border-collapse: collapse; width: 100%; min-width: 900px; }
-  th, td { padding: 6px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule);
-    vertical-align: middle; }
-  th { color: var(--dim); font-weight: 400; font-size: 11px; letter-spacing: 0.1em; }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: rgba(0,240,255,0.04); }
-  a.wb { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--cyan); }
-  a.wb:hover { color: var(--cyan); text-shadow: 0 0 6px rgba(0,240,255,0.6); }
-  td.name { max-width: 360px; overflow: hidden; text-overflow: ellipsis; cursor: default; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .empty, .offline { padding: 7px 10px; color: var(--dim); border: 1px dashed var(--rule); font-size: 12px; }
-  .offline { color: var(--amber); border-color: rgba(255,176,0,0.4); }
-  .st-RUNNING { color: var(--cyan); }
-  .st-PENDING { color: var(--amber); }
-  .st-COMPLETING { color: var(--mag); }
-  .bar { display: inline-block; width: 80px; height: 3px; background: var(--rule); vertical-align: middle;
-    margin-left: 8px; }
-  .bar i { display: block; height: 100%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
-  .badge { font-size: 11px; padding: 1px 6px; border: 1px solid var(--rule); color: var(--dim); }
-  .badge.ok { color: var(--cyan); border-color: rgba(0,240,255,0.35); }
-  .badge.warn { color: var(--amber); border-color: rgba(255,176,0,0.5); }
-  .badge.bad { color: var(--mag); border-color: var(--mag); text-shadow: 0 0 6px var(--mag);
-    box-shadow: 0 0 8px rgba(255,43,214,0.4); }
-  .died { margin-top: 8px; border: 1px solid rgba(255,43,214,0.45); padding: 6px 10px; font-size: 12px; }
-  .died .t { color: var(--mag); letter-spacing: 0.12em; font-size: 11px; margin-bottom: 4px; }
-  .died .r { display: flex; gap: 12px; flex-wrap: wrap; padding: 2px 0; border-top: 1px dashed var(--rule); }
-  .died .r:first-of-type { border-top: 0; }
-  .died .r b { color: var(--ink); font-weight: 400; }
-  .died .r .why { color: var(--amber); flex: 1 1 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .died .r .dim { color: var(--dim); }
-  .gpus { color: var(--dim); font-size: 12px; margin-top: 6px; }
-  .gpus b { color: var(--ink); font-weight: 400; }
-  details.cap { margin-top: 26px; border-top: 1px solid var(--rule); padding-top: 10px; }
-  details.cap > summary { cursor: pointer; list-style: none; font-size: 12px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--mag); text-shadow: 0 0 6px rgba(255,43,214,0.5); }
-  details.cap > summary::-webkit-details-marker { display: none; }
-  details.cap > summary::before { content: "[+] "; }
-  details.cap[open] > summary::before { content: "[-] "; }
-  .cap .cap-note { color: var(--dim); font-size: 11px; margin: 6px 0 2px; }
-  .cap .digest { color: var(--dim); text-transform: none; letter-spacing: 0; margin-left: 10px; }
-  .cap .body { margin-top: 12px; }
-  .cap .cb { margin-bottom: 18px; }
-  .cap .h3 { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan);
-    text-shadow: 0 0 6px rgba(0,240,255,0.5); margin-bottom: 5px; }
-  .cap table { min-width: 700px; }
-  .cap .quota { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 7px;
-    font-size: 12px; }
-  .cap .quota .lbl { color: var(--dim); }
-  details.lb { margin: 6px 0 10px 0; }
-  details.lb summary { cursor: pointer; color: var(--dim); font-size: 11px; letter-spacing: 0.12em; list-style: none; }
-  details.lb summary::before { content: "[+] "; color: var(--cyan); }
-  details.lb[open] summary::before { content: "[-] "; }
-  details.lb summary .digest { color: var(--dim); letter-spacing: 0; margin-left: 10px; text-transform: none; }
-  details.lb table { min-width: 520px; }
-  details.lb tr.me td { color: var(--cyan); }
-  .lbbar { width: 140px; margin-left: 0; }
-  .qbar { display: inline-block; width: 200px; height: 6px; background: var(--rule); vertical-align: middle; }
-  .qbar i { display: block; height: 100%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
-  .qbar.warn i { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
-  .qbar.hot i { background: var(--mag); box-shadow: 0 0 6px var(--mag); }
-  .cap .meta { color: var(--dim); }
-  .cap .free { color: var(--cyan); }
-  .cap .zero { color: var(--dim); }
-  .cap .dn { color: var(--amber); }
-  .err { color: var(--mag); padding: 10px; border: 1px solid var(--mag); margin-bottom: 16px; }
-  @media (max-width: 700px) { .wrap { padding: 12px 10px 40px; } td.name { max-width: 200px; } }
+/* Weirdlab activity: compact summaries, progressively disclosed job detail. */
+.lab-overview{display:flex;gap:24px;flex-wrap:wrap;align-items:center;margin:3px 24px 16px;padding:3px 0 15px;border-bottom:1px solid #213c2d;color:#789a83;font-size:10px}.lab-overview strong{font-size:17px;font-weight:500;color:#b2f08c;margin-right:5px;font-variant-numeric:tabular-nums}.lab-overview .lab-hint{margin-left:auto;color:#52735e;font-size:9px}.lab-people{margin:0 24px 20px;display:grid;gap:8px}.lab-person{border:1px solid #274333;background:#08130e}.lab-person.is-you{border-left:2px solid #9ddb5c}.lab-person>summary{list-style:none;display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,2fr) 65px 12px;align-items:center;gap:20px;padding:16px 18px;cursor:pointer}.lab-person>summary::-webkit-details-marker{display:none}.lab-person>summary:hover{background:#16301d44}.lab-person>summary:focus-visible{outline:2px solid var(--phosphor);outline-offset:2px}.lab-identity{display:flex;gap:12px;align-items:center;min-width:0}.lab-avatar{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border:1px solid #35523e;background:#13271b;color:#92c280;font-size:11px}.lab-identity>span:last-child{min-width:0}.lab-identity strong{font-size:12px;font-weight:500;color:#c7e3c6;overflow-wrap:anywhere}.lab-identity .secondary{font-size:9px;margin-top:4px}.lab-you{font-size:7px;letter-spacing:.8px;border:1px solid #4b6532;color:#b3f477;padding:2px 4px;margin-left:9px;vertical-align:middle}.lab-models{display:grid;gap:8px}.lab-model-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.lab-scope{width:75px;flex-shrink:0;color:#6b9173;font-size:8px;letter-spacing:.5px;text-transform:uppercase}.lab-scope.checkpoint{color:#578e99}.lab-gpu-chip{border:1px solid #344c31;background:#142310;color:#a2c58c;padding:5px 8px;font-size:9px;white-space:nowrap;font-variant-numeric:tabular-nums}.lab-gpu-chip strong{font-weight:500;color:#b5ef8d;margin-left:3px}.lab-gpu-chip.checkpoint{border-color:#254650;background:#0c2026;color:#79b3c1}.lab-gpu-chip.checkpoint strong{color:#9ce6ed}.lab-person-total{text-align:right;font-variant-numeric:tabular-nums}.lab-person-total strong{display:block;color:#b6df9b;font-size:23px;font-weight:500}.lab-person-total>span{display:block;color:#5d8266;font-size:8px;letter-spacing:1px;margin-top:3px}.lab-chevron{font-size:22px;color:#5d8d68;transition:transform .15s}.lab-person[open] .lab-chevron{transform:rotate(90deg)}.lab-person[open]>summary{border-bottom:1px solid #294532;background:#10251a66}.lab-job-details td{font-size:10px;padding:13px 17px}.lab-job-details th{font-size:8px}.lab-job-details .job-name{font-size:10px;display:block;max-width:400px;overflow-wrap:anywhere}.lab-job-details td:first-child{min-width:230px}.lab-job-details td:last-child{color:#739681;font-size:9px}.lab-job-details td:nth-child(2){color:#a3d9ae;white-space:nowrap}.lab-job-details td:nth-child(4){max-width:210px;font-size:9px;overflow-wrap:anywhere}@media(max-width:900px){.lab-person>summary{grid-template-columns:minmax(135px,1fr) minmax(170px,1.5fr) 45px 10px;gap:12px;padding:14px}.lab-scope{width:100%;font-size:7px}.lab-model-line{gap:5px}.lab-gpu-chip{padding:4px 6px;font-size:8px}.lab-overview{gap:15px}.lab-overview .lab-hint{width:100%;margin-left:0}.lab-person-total strong{font-size:21px}}@media(max-width:600px){.lab-people{margin:0 14px 16px}.lab-overview{margin-inline:14px;font-size:9px;gap:12px}.lab-overview strong{font-size:15px}.lab-person>summary{grid-template-columns:1fr 40px 10px;gap:12px}.lab-identity{grid-column:1;grid-row:1}.lab-models{grid-column:1;grid-row:2}.lab-person-total{grid-column:2;grid-row:1 / 3;align-self:center}.lab-chevron{grid-column:3;grid-row:1 / 3}.lab-avatar{width:29px;height:29px;font-size:9px}.lab-scope{width:70px}.lab-identity strong{font-size:11px}}@media(prefers-reduced-motion:reduce){.lab-chevron{transition:none}}
+/* ---- ledger /jobs additions ---- */
+[hidden]{display:none!important}
+a{color:#7fe8ff}
+.tab{text-decoration:none;font-size:13px;width:100%}
+.tab b{font-weight:400;font-size:9px;color:#5f8f73;margin-left:auto}
+.tab b+i{margin-left:8px}
+.tab i.warn{background:#ffce70;box-shadow:0 0 10px #ffce7088}
+.tab i.offline{background:#ff7b9e;box-shadow:0 0 10px #ff7b9e88}
+.nav-links{display:grid;gap:9px}
+.nav-links .tab{color:#7fa58f;padding:11px 12px}
+.aside-bottom small{display:block;padding-left:14px}
+#connection code{color:#c4ff75}
+.alerts{display:grid;gap:8px;margin:-10px 0 22px}
+.alerts:empty{display:none}
+.alert{border:1px solid #756024;background:#251c08;color:#f1d38b;padding:11px 14px;font-size:11px;line-height:1.6}
+.alert.hot{border-color:#6e3042;background:#2c111b;color:#ff9ab4}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.amber,.amber{color:#ffce70!important}
+td.red,.red{color:#ff7b9e!important}
+.dim{color:#557d66}
+.job-name a{color:#d8f5dd;text-decoration:none;border-bottom:1px dotted #7fe8ff}
+.job-name a:hover{color:#7fe8ff}
+.iter{white-space:nowrap}
+.iter progress.bar{margin:6px 0 0;width:90px;display:block}
+.badge.chan{background:#0d2622;color:#6ff7c8;border-color:#2c6658}
+.badge.completing,.badge.configuring{background:#211433;color:#c9a6ff;border-color:#4a3470}
+.badge.cancelled,.badge.died,.badge.node_fail,.badge.preempted,.badge.gone,.badge.lost{color:#ff7b9e;border-color:#6e3042;background:#2c111b}
+.panel[hidden]{display:none}
+.panel-body{padding:0 24px 20px}
+.panel-body>.table-wrap{border:1px solid #1d3527}
+.warn-line{border:1px solid #756024;background:#251c08;color:#f1d38b;padding:9px 12px;font-size:10px;margin:0 0 12px;overflow-wrap:anywhere}
+.sub-head{color:#94bd77;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin:18px 0 10px}
+.sub-head:first-child{margin-top:4px}
+.sub-head span{color:#557d66;letter-spacing:.3px;text-transform:none;margin-left:8px}
+.chan-block{border:1px solid #2d4b38;background:#07100c;margin:0 0 14px}
+.chan-block.expired{border-style:dashed;padding:10px 16px;color:#557d66;font-size:10px;background:transparent}
+.chan-head{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;background:linear-gradient(90deg,#213b18,#0c1d13);border-bottom:1px solid #416634;padding:12px 16px}
+.chan-head strong{color:var(--phosphor);font-size:14px;font-weight:500}
+.chan-head span{color:#a5c690;font-size:10px}
+.chan-line{padding:7px 16px;font-size:10px;border-top:1px dashed #1d3527;overflow-wrap:anywhere}
+.chan-line .k{color:#ffce70}
+.chan-block td{padding:10px 14px}
+.why{color:#ffce70;max-width:420px}
+.quota{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11px;margin:4px 0 10px;color:#9db6a4}
+.quota .lbl{color:#94bd77;font-size:9px;letter-spacing:1.2px;text-transform:uppercase}
+.quota progress.bar{width:200px;margin:0}
+.quota.warn progress.bar::-webkit-progress-value{background:#ffce70}
+.quota.hot progress.bar::-webkit-progress-value{background:#ff7b9e}
+details.lb{margin:0 0 12px}
+details.lb summary{cursor:pointer;color:#8db36f;font-size:10px;letter-spacing:.5px}
+details.lb summary span{color:#557d66;margin-left:10px}
+details.lb tr.me td{color:#c4ff75}
+details.lb progress.bar{width:140px;margin:0}
+.free{color:var(--phosphor)!important}
+.zero{color:#557d66!important}
+.fs-low{color:#ff7b9e!important}
+.personal-storage-card.q-warn{border-color:#756024;border-top-color:#ffce70}
+.personal-storage-card.q-hot{border-color:#6e3042;border-top-color:#ff7b9e}
+.personal-storage-card.q-warn .storage-percentage{color:#ffce70}
+.personal-storage-card.q-hot .storage-percentage{color:#ff7b9e}
+tr.q-warn td{color:#ffce70}
+tr.q-hot td{color:#ff9ab4}
+tr.q-warn .secondary,tr.q-hot .secondary{color:inherit}
+.storage-alert{margin:4px 0 14px}
+.gpu-card .metric-value{font-size:36px}
+.badge{white-space:nowrap}
+#p-jobs table,#p-died table{min-width:860px}
+.chan-block table{min-width:780px}
+#capacity table,details.lb table{min-width:600px}
+.job-name{max-width:340px}
+@media(max-width:760px){
+  nav{flex-wrap:wrap;gap:6px}
+  nav .tab{flex:1 1 45%;padding:10px}
+  .tab span{display:none}
+  .nav-links{display:flex;gap:6px;margin-top:8px}
+  .nav-links .tab{flex:1;padding:8px 10px;font-size:11px}
+  .panel-body{padding:0 14px 16px}
+  .chan-head{padding:10px 12px}
+  .quota progress.bar{width:120px}
+  main{padding:20px 12px}
+  .section-head{padding:14px}
+  .search input{max-width:100%}
+  .search{width:100%}
+}
+.gpu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:0 24px 20px}
+.gpu{border:1px solid #23402f;background:#08130e;padding:14px 15px}
+.gpu.busy{border-color:#4c7a34;box-shadow:inset 2px 0 var(--phosphor)}
+.gpu-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#c7e3c6}
+.gpu-top span{font-size:9px;color:#557d66}
+.gpu .bar{margin:11px 0 8px}
+.gpu .bar-fill.hot{background:#ffce70}
+.gpu-stats{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:9px;color:#7c9f88;font-variant-numeric:tabular-nums}
+.gpu-owner{margin-top:9px;font-size:10px;color:#9fc88b;overflow-wrap:anywhere;min-height:15px}
+.gpu-owner .dim{font-size:9px}
+.sys-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.sys-line{font-size:10px;color:#9db6a4;line-height:1.9}
+.sys-line .lbl{color:#94bd77;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;margin-right:8px}
+.eph{display:inline-block;margin-top:6px;font-size:8px;letter-spacing:.8px;color:#ffce70;border:1px solid #685321;padding:2px 5px}
+#p-jobs table.host-procs{min-width:1100px}
+main{min-width:0}  /* grid item: let wide tables scroll inside .table-wrap instead of widening the page */
+#p-jobs table.host-procs td,#p-jobs table.host-procs th{padding-left:12px;padding-right:12px}#p-jobs table.host-procs td{white-space:nowrap}#p-jobs table.host-procs td:nth-child(2){white-space:normal;min-width:230px}
+.personal-storage-card.host-disk::after{content:"DISK"}
+@media(max-width:760px){.gpu-grid{grid-template-columns:repeat(2,1fr);padding:0 14px 16px;gap:8px}.gpu{padding:11px}}
+.badge.held{color:#8a9a92;background:#141b18;border-color:#33413a;box-shadow:none}tr.held-row td{opacity:.55}tr.held-row:hover td{opacity:.9}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="shell">
+<aside>
+  <a class="brand" href="/jobs">◈ <span>CLUSTER<br>OBSERVATORY</span></a>
+  <div class="nav-label">SYSTEM TARGETS</div>
+  <nav aria-label="Clusters" id="tabs"></nav>
+  <div class="nav-label">LEDGER</div>
+  <div class="nav-links"><a class="tab" href="/ideas"><span>↗</span> Ideas</a><a class="tab" href="/experiments"><span>↗</span> Experiments</a></div>
+  <div class="aside-bottom"><span class="route-dot"></span> SSH UPLINK<small id="aside-age">ledger poller · read only</small></div>
+</aside>
+<main>
   <header>
-    <div class="dot" id="dot"></div>
-    <h1>// LIVE JOBS &mdash; tillicum &middot; hyak &middot; delta &middot; local</h1>
-    <span class="age" id="age">connecting&hellip;</span>
-    <span class="spacer"></span>
-    <span class="count" id="count">refresh in <b id="cd">30</b>s <a href="/" title="ledger">&larr; ledger</a></span>
+    <div class="eyebrow">CONTROL TERMINAL // LIVE JOBS · TILLICUM · HYAK · DELTA · H100 · LOCAL</div>
+    <div class="title-row"><div><h1 id="title">—</h1><p id="subtitle">Connecting…</p></div><button class="outline" id="refresh" title="re-fetch /api/jobs (key: r)">↻ Refresh</button></div>
+    <div id="connection" role="status"></div>
   </header>
-  <div id="err" class="err" hidden></div>
-  <div id="clusters"></div>
+  <section class="metrics" id="metrics" aria-label="Allocation"></section>
+  <div class="alerts" id="alerts"></div>
+
+  <section class="panel" id="p-gpus" hidden>
+    <div class="section-head"><div><h2>GPUs <span id="gpu-count" class="count"></span></h2><p>nvidia-smi · every process on the box, not just ours · busy = has a process or util &gt; 5 %</p></div><span class="badge">GPU MAP</span></div>
+    <div class="gpu-grid" id="gpu-grid"></div>
+  </section>
+
+  <section class="panel" id="p-jobs">
+    <div class="section-head"><div><h2><span id="jobs-title">Your jobs</span> <span id="job-count" class="count"></span></h2><p id="jobs-sub">Live allocations and pending work · iteration / success from the job logs</p></div>
+      <label class="search">⌕ <input id="job-search" placeholder="Filter jobs…" aria-label="Filter jobs"></label></div>
+    <div class="table-wrap"><table id="jobs-table"><thead id="jobs-head"><tr><th>Job / name</th><th>State</th><th>Partition / GPUs</th><th>Elapsed / limit</th><th>Node / pending reason</th><th>Iteration</th><th class="num">Success</th><th class="num">Log age</th><th>Badge</th></tr></thead><tbody id="jobs"></tbody></table></div>
+  </section>
+
+  <section class="panel" id="p-channels">
+    <div class="section-head"><div><h2>Channels <span id="chan-count" class="count"></span></h2><p>Long-lived worker allocations (docker/cluster/channel.sh) · workers, current run, queue</p></div><span class="badge">CHANNEL WORKERS</span></div>
+    <div class="panel-body" id="channels"></div>
+  </section>
+
+  <section class="panel" id="p-died">
+    <div class="section-head"><div><h2>Ended without training (24h) <span id="died-count" class="count"></span></h2><p>sacct jobs that ended with &lt; 2 logged iterations · last exception from .out/.err</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Job / name</th><th>State</th><th>Elapsed</th><th class="num">Iter</th><th>Ended</th><th>Why</th></tr></thead><tbody id="died"></tbody></table></div>
+  </section>
+
+  <section class="panel" id="p-avail">
+    <div class="section-head"><div><h2>Availability in your accounts</h2><p id="avail-sub">hyakalloc allocations · partition capacity · queue pressure · fairshare · quotas</p></div><span class="badge">A40 / L40 + NEWER GPU CLASSES</span></div>
+    <div id="availability" class="availability"></div>
+    <div class="panel-body" id="capacity"></div>
+    <div class="footnote">hyakalloc: Used = all users in the account; Yours = your active jobs; Free = account allocation remaining, not cluster-wide spare capacity. Partition table: sinfo per node type, cpu-bound = idle GPUs on nodes with no free CPUs/memory. Fairshare 0.5 = using exactly the share.</div>
+  </section>
+
+  <section class="panel lab-activity-panel" id="p-lab">
+    <div class="section-head"><div><h2>Weirdlab GPU activity</h2><p>Who is using each GPU type · account allocations and checkpoint jobs shown separately</p></div><span class="badge">PEOPLE / GPU MAP</span></div>
+    <div id="weirdlab-activity" aria-live="polite"><div class="empty">Waiting for Weirdlab GPU activity…</div></div>
+    <div class="footnote">A40 / L40 and newer GPU classes · active jobs charged to Weirdlab accounts · allocated GPUs, not utilization</div>
+  </section>
+
+  <div class="bottom-grid" id="p-bottom">
+    <section class="panel" id="p-storage">
+      <div class="section-head"><div><h2>Storage &amp; quotas</h2><p id="storage-time">Auto every 30 min · or on demand</p></div><button class="outline" id="storage">Check storage</button></div>
+      <div id="storage-results" class="storage-results"><div class="empty">Run a storage check to see this cluster’s quota report.</div></div>
+    </section>
+    <section class="panel" id="p-accounts">
+      <div class="section-head"><div><h2>Account access</h2><p>Your Slurm associations</p></div></div>
+      <div id="accounts" class="accounts"></div>
+    </section>
+  </div>
+
+  <div class="bottom-grid" id="p-host-bottom" hidden>
+    <section class="panel" id="p-system">
+      <div class="section-head"><div><h2>System</h2><p>Disks · load · RAM · logged-in users (shared login)</p></div></div>
+      <div class="panel-body" id="host-system"></div>
+    </section>
+    <section class="panel" id="p-containers">
+      <div class="section-head"><div><h2>Containers <span id="ctr-count" class="count"></span></h2><p>docker ps</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Image</th><th>Status</th></tr></thead><tbody id="containers"></tbody></table></div>
+    </section>
+  </div>
+
+  <section class="panel" id="p-recent">
+    <div class="section-head"><div><h2>Recent activity</h2><p>Last 24 hours · latest 30 accounting records</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Job</th><th>Name</th><th>State</th><th>Elapsed</th><th>Exit code</th></tr></thead><tbody id="recent"></tbody></table></div>
+  </section>
+
+  <footer><span>◈ CLUSTER OBSERVATORY // LIVE JOBS</span><span id="updated">refresh in 30s</span></footer>
+</main>
 </div>
 <script>
 "use strict";
-const ORDER = ["tillicum", "hyak", "delta", "local"];
-const REFRESH_S = 30;
-const COLS = ["JOB", "NAME", "STATE", "ELAPSED / LIMIT", "NODE", "ITER", "SUCCESS", "LOG AGE", "BADGE"];
-let countdown = REFRESH_S;
-let generated = null;
-
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
+const ORDER = ["tillicum", "hyak", "delta", "h100", "local"];
+const LABEL = {tillicum: "Tillicum", hyak: "Hyak / Klone", delta: "Delta", h100: "H100 shared", local: "Local"};
+const SSH_ALIAS = {tillicum: "tillicum", hyak: "klone-login", delta: "delta", h100: "h100-shared"};
+const HOST_TABS = ["h100"];  // plain-ssh machines (jobs_poll.HOSTS): GPUs / processes / docker, no Slurm
+const REFRESH_S = 30, STALE_S = 300;
+let cluster = "tillicum";
+try { const saved = localStorage.getItem("observatory-cluster"); if (ORDER.includes(saved)) cluster = saved; } catch (e) {}
+try { const q = new URLSearchParams(location.search).get("cluster"); if (ORDER.includes(q)) cluster = q; } catch (e) {}  // shareable /jobs?cluster=hyak
+let data = null, countdown = REFRESH_S, generated = null, storageNote = "", storagePoll = null;
+const $ = id => document.getElementById(id);
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const supportedGpu = name => /(?:^|[-:,])(?:a40|a100|l40s?|h100|h200|gh200|b100|b200|b300|gb200|gb300)(?=$|[-:,_])/i.test(name);
+const badge = state => `<span class="badge ${esc(String(state ?? '').toLowerCase().split(' ')[0])}">${esc(state)}</span>`;
+const age = date => { if (!date) return 'never'; const s = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 1000)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.floor(s / 60)}m ago` : `${Math.floor(s / 3600)}h ago`; };
 function fmtAge(s) {
   if (s === null || s === undefined) return "—";
   if (s < 60) return s + "s";
@@ -140,304 +233,535 @@ function fmtAge(s) {
   if (s < 86400) return (s / 3600).toFixed(1) + "h";
   return (s / 86400).toFixed(1) + "d";
 }
-function badgeClass(b) {
-  if (b === "OK") return "ok";
-  if (b === "STALLED" || b === "NO-ITER") return "bad";
-  return "warn";
+const succ = v => v === null || v === undefined ? "—" : Number(v).toFixed(3);
+function jobBadge(b) {
+  const cls = b === "OK" ? "running" : b === "CHANNEL" ? "chan" : b === "HELD" ? "held" : (b === "STALLED" || b === "NO-ITER" || b === "DIED") ? "failed" : "pending";
+  return `<span class="badge ${cls}">${esc(b)}</span>`;
+}
+function nameHtml(j) {
+  const name = j.name || "—";
+  return j.wandb_url ? `<a href="${esc(j.wandb_url)}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name);
+}
+// shared by the jobs table, channel workers and the died list
+function progressHtml(j) {
+  if (j.iteration === null || j.iteration === undefined) return '<span class="dim">—</span>';
+  const text = j.iteration + (j.max_iterations ? "/" + j.max_iterations : "");
+  const bar = j.max_iterations ? `<progress class="bar" max="${j.max_iterations}" value="${Math.min(j.iteration, j.max_iterations)}"></progress>` : "";
+  return `<span class="iter">${esc(text)}${bar}</span>`;
 }
 
-function nameLink(j) {
-  if (!j.wandb_url) return document.createTextNode(j.name || "—");
-  const a = el("a", "wb", j.name || "—");
-  a.href = j.wandb_url; a.target = "_blank"; a.rel = "noopener";
-  return a;
-}
-function row(j) {
-  const tr = el("tr");
-  tr.appendChild(el("td", "", j.job_id));
-  const name = el("td", "name");
-  name.appendChild(nameLink(j));
-  name.title = [j.task, j.log_path].filter(Boolean).join("\n");
-  tr.appendChild(name);
-  const st = el("td", "st-" + j.state, j.state);
-  if (j.partition) st.title = j.partition + (j.gpus ? "  gpu " + j.gpus : "");
-  tr.appendChild(st);
-  tr.appendChild(el("td", "", (j.elapsed || "0:00") + (j.time_limit ? " / " + j.time_limit : "")));
-  tr.appendChild(el("td", "", j.node_list || (j.cluster === "local" ? j.partition : "—")));
-  const it = el("td", "num");
-  if (j.iteration !== null && j.iteration !== undefined) {
-    it.appendChild(document.createTextNode(j.iteration + (j.max_iterations ? "/" + j.max_iterations : "")));
-    if (j.max_iterations) {
-      const bar = el("span", "bar");
-      const fill = el("i");
-      fill.style.width = Math.min(100, 100 * j.iteration / j.max_iterations).toFixed(1) + "%";
-      bar.appendChild(fill);
-      it.appendChild(bar);
+// ---------------------------------------------------------------- storage (ported from cluster-observatory app.js)
+function parseStorage(reports) {
+  const personal = [], shared = [];
+  for (const report of reports || []) {
+    if (report.command !== 'hyakstorage' || !report.output) continue;
+    let path = '', block = null;
+    for (const line of report.output.split('\n')) {
+      const heading = line.match(/Usage report for (\/\S+)/);
+      if (heading) { path = heading[1]; block = null; continue; }
+      const cells = line.includes('│') ? line.split('│').slice(1, -1).map(x => x.trim()) : [];
+      if (cells.length === 1 && cells[0].startsWith('/')) { path = cells[0]; continue; }
+      if (cells.length === 3 && cells[0] === 'Total:') {
+        const disk = cells[1].split(/\s*\/\s*/), files = cells[2].replace(/ files$/, '').split(/\s*\/\s*/);
+        block = {path, used: disk[0], limit: disk[1], files: files[0], fileLimit: files[1]};
+        if (/\/home(?:\/|$)/.test(path)) personal.push({...block}); else shared.push(block);
+      }
+      if (cells.length === 3 && cells[0] === 'My usage:') personal.push({path, used: cells[1], files: cells[2].replace(/ files$/, ''), sharedLimit: block?.limit});
+      if (cells.length === 6 && ['User', 'Fileset', 'Group'].includes(cells[0])) {
+        const item = {path, used: cells[2], limit: cells[3] === '-' ? null : cells[3], files: cells[5], percent: cells[4]};
+        if (cells[0] === 'User') personal.push(item); else shared.push(item);
+      }
     }
-  } else it.textContent = "—";
-  tr.appendChild(it);
-  tr.appendChild(el("td", "num", j.success === null || j.success === undefined ? "—" : j.success.toFixed(3)));
-  const age = el("td", "num", fmtAge(j.log_age_s));
-  if (j.log_age_s > 900) age.style.color = "var(--amber)";
-  tr.appendChild(age);
-  const bd = el("td");
-  bd.appendChild(el("span", "badge " + badgeClass(j.badge), j.badge));
-  tr.appendChild(bd);
-  return tr;
+  }
+  for (const p of personal) if (!p.limit && !p.sharedLimit) p.sharedLimit = shared.find(g => g.path === p.path)?.limit;
+  return {personal, shared};
+}
+function storageBytes(value) {
+  const m = String(value ?? '').trim().match(/^(\d+(?:\.\d+)?)\s*([KMGTPE]?)(?:i?B)?$/i);
+  return m ? Number(m[1]) * 1024 ** ('KMGTPE'.indexOf(m[2].toUpperCase()) + 1) : NaN;
+}
+function storagePercent(item) {
+  const limit = storageBytes(item.limit || item.sharedLimit), used = storageBytes(item.used);
+  if (!Number.isFinite(used) || !Number.isFinite(limit) || limit <= 0) return '';
+  const ratio = 100 * used / limit;
+  const number = ratio > 0 && ratio < 0.1 ? '<0.1' : ratio.toFixed(1).replace(/\.0$/, '');
+  return number + '%';
+}
+// Fill fraction of an item's OWN quota (personal quota or the shared total), NaN when it has none.
+function quotaFill(item) {
+  if (!item.limit) return NaN;
+  const reported = parseFloat(String(item.percent || '').replace('%', ''));
+  const computed = 100 * storageBytes(item.used) / storageBytes(item.limit);
+  return Number.isFinite(computed) ? computed : reported;
+}
+const quotaClass = pct => pct >= 95 ? 'q-hot' : pct >= 85 ? 'q-warn' : '';
+function storageAlerts(storage) {
+  const {personal, shared} = parseStorage(storage?.reports);
+  const out = [];
+  for (const [kind, rows] of [['personal quota', personal], ['shared quota', shared]]) {
+    for (const p of rows) {
+      const pct = quotaFill(p);
+      if (pct >= 85) out.push({path: p.path, used: p.used, limit: p.limit, pct, kind, hot: pct >= 95});
+    }
+  }
+  return out.sort((a, b) => b.pct - a.pct);
+}
+function personalPercentage(p) {
+  const pct = p.limit && p.percent ? p.percent : storagePercent(p);
+  if (!pct) return '<div class="storage-percentage unavailable">Quota percentage unavailable</div>';
+  return `<div class="storage-percentage">${esc(pct)} <span>of ${p.limit ? 'your personal quota' : 'shared account quota'}</span></div>`;
+}
+function storageMarkup(storage) {
+  const {personal, shared} = parseStorage(storage?.reports);
+  const summary = personal.length ? `<div class="storage-label">YOUR PERSONAL USAGE</div><div class="personal-storage">${personal.map(p => `<div class="personal-storage-card ${quotaClass(quotaFill(p))}"><div class="storage-path">${esc(p.path)}</div><div class="personal-storage-value">${esc(p.used)}<span>used by you</span></div>${personalPercentage(p)}<div class="storage-meta">${esc(p.files || '—')} files${p.fileLimit ? ' / ' + esc(p.fileLimit) : ''}${p.limit ? ' · ' + esc(p.limit) + ' personal quota' : ''}</div></div>`).join('')}</div><p class="storage-note">Personal usage reported by the cluster. Each location is shown separately.</p>` : '<div class="empty">' + (storage ? 'Personal usage was not reported for these locations. The full quota report is below.' : 'Check storage to load your personal usage and account quotas.') + '</div>';
+  const quotas = shared.length ? `<div class="storage-label">SHARED ACCOUNT TOTALS · ALL MEMBERS</div><div class="table-wrap"><table><thead><tr><th>Location</th><th>Account used / quota</th><th>Account files</th></tr></thead><tbody>${shared.map(p => `<tr class="${quotaClass(quotaFill(p))}"><td>${esc(p.path)}</td><td>${esc(p.used)} / ${esc(p.limit || '—')}<span class="secondary">${esc(p.percent || storagePercent(p) || '—')} of account quota</span></td><td>${esc(p.files || '—')}${p.fileLimit ? ' / ' + esc(p.fileLimit) : ''}</td></tr>`).join('')}</tbody></table></div><p class="storage-note">Shared totals include other users. They are separate from your personal usage above; personal figures are shown only where reported.</p>` : '';
+  const raw = storage?.reports?.length ? `<details class="storage-raw" data-keep="storage-raw"><summary>Full quota report &amp; filesystem capacity</summary>${storage.reports.map(r => `<h3>${esc(r.command || 'Storage check')}</h3><pre>${esc(r.output || r.error)}</pre>`).join('')}</details>` : '';
+  return summary + quotas + raw;
 }
 
-function section(name, c) {
-  const sec = el("section");
-  const h = el("h2", "", name);
-  if (c) h.appendChild(el("span", "meta", c.ok ? c.jobs.length + " job" + (c.jobs.length === 1 ? "" : "s") : "offline"));
-  sec.appendChild(h);
-  if (!c) { sec.appendChild(el("div", "empty", "no data")); return sec; }
-  if (!c.ok) { sec.appendChild(el("div", "offline", "OFFLINE: " + (c.error || "unknown"))); return sec; }
-  if (c.error) sec.appendChild(el("div", "offline", "warn: " + c.error));
-  if (!c.jobs.length) sec.appendChild(el("div", "empty", "no jobs"));
+// ---------------------------------------------------------------- weirdlab activity (ported)
+function weirdlabMarkup(activity, currentUser, openUsers = new Set()) {
+  if (!activity) return '<div class="empty">Waiting for Weirdlab GPU activity…</div>';
+  if (activity.error) return `<div class="empty">Weirdlab activity unavailable: ${esc(activity.error)}</div>`;
+  const people = new Map();
+  for (const job of activity.jobs || []) {
+    const types = Object.entries(job.gpu_types || {}).filter(([model]) => model === 'UNKNOWN' || supportedGpu('gpu-' + model));
+    if (!types.length) continue;
+    if (!people.has(job.user)) people.set(job.user, {user: job.user, jobs: [], models: {}, account: 0, checkpoint: 0});
+    const person = people.get(job.user), scope = job.scope === 'checkpoint' ? 'checkpoint' : 'account';
+    const gpus = types.reduce((sum, [, count]) => sum + count, 0);
+    person[scope] += gpus;
+    person.jobs.push({...job, gpu_types: Object.fromEntries(types), gpus});
+    for (const [model, count] of types) (person.models[model] ||= {account: 0, checkpoint: 0})[scope] += count;
+  }
+  const users = [...people.values()].sort((a, b) => (b.account + b.checkpoint) - (a.account + a.checkpoint) || a.user.localeCompare(b.user));
+  if (!users.length) return '<div class="empty">No active Weirdlab jobs on the displayed GPU classes.</div>';
+  const owned = users.reduce((n, p) => n + p.account, 0), checkpoint = users.reduce((n, p) => n + p.checkpoint, 0);
+  return `<div class="lab-overview"><span><strong>${users.length}</strong> people</span><span><strong>${owned}</strong> account GPUs</span><span><strong>${checkpoint}</strong> checkpoint GPUs</span><span class="lab-hint">Expand a person for jobs & nodes</span></div><div class="lab-people">${users.map(p => {
+    const key = cluster + ':' + p.user;
+    const models = Object.entries(p.models).sort(([a], [b]) => a.localeCompare(b));
+    const scopeLine = (scope, label) => p[scope] ? `<div class="lab-model-line"><span class="lab-scope ${scope}">${label}</span>${models.filter(([, counts]) => counts[scope]).map(([model, counts]) => `<span class="lab-gpu-chip ${scope}">${esc(model === 'UNKNOWN' ? 'GPU type unknown' : model)} <strong>×${counts[scope]}</strong></span>`).join('')}</div>` : '';
+    return `<details class="lab-person ${p.user === currentUser ? 'is-you' : ''}" data-user="${esc(key)}"${openUsers.has(key) ? ' open' : ''}><summary><span class="lab-identity"><span class="lab-avatar" aria-hidden="true">${esc(p.user.slice(0, 2).toUpperCase())}</span><span><strong>${esc(p.user)}</strong>${p.user === currentUser ? '<span class="lab-you">YOU</span>' : ''}<span class="secondary">${p.jobs.length} active ${p.jobs.length === 1 ? 'job' : 'jobs'}</span></span></span><span class="lab-models">${scopeLine('account', 'Account')}${scopeLine('checkpoint', 'Checkpoint')}</span><span class="lab-person-total"><strong>${p.account + p.checkpoint}</strong><span>GPUs</span></span><span class="lab-chevron" aria-hidden="true">›</span></summary><div class="table-wrap lab-job-details"><table><thead><tr><th>Job</th><th>GPUs</th><th>State</th><th>Nodes</th><th>Slurm account</th></tr></thead><tbody>${p.jobs.map(j => `<tr><td><span class="job-name">${esc(j.name)}</span><span class="secondary">${esc(j.id)}</span></td><td>${Object.entries(j.gpu_types).map(([model, count]) => `${count} ${esc(model === 'UNKNOWN' ? 'GPU (type unknown)' : model)}`).join('<br>')}</td><td>${badge(j.state)}</td><td>${esc(j.nodelist || '—')}</td><td>${esc(j.account)}<span class="secondary">${esc(j.partition)}</span></td></tr>`).join('')}</tbody></table></div></details>`;
+  }).join('')}</div>`;
+}
+
+// ---------------------------------------------------------------- jobs / channels / died
+function jobRow(j) {
+  const local = j.cluster === "local";
+  const tip = [j.channel ? "channel worker: " + j.channel : "", j.task, j.log_path].filter(Boolean).join("\n");
+  const sub = [j.job_id, j.account, j.channel ? "channel " + j.channel : ""].filter(Boolean).join(" · ");
+  const res = local ? "" : [j.gpus ? "gpu " + j.gpus : "", j.cpus ? j.cpus + " CPUs" : "", j.nodes && j.nodes !== "1" ? j.nodes + " nodes" : ""].filter(Boolean).join(" · ");
+  const where = j.state === "PENDING" ? (j.reason || "—") : (j.node_list || j.reason || "—");
+  const ageCls = j.log_age_s > 900 ? "amber" : "";
+  return `<tr${j.held ? ' class="held-row" title="held: parked on purpose, not waiting for resources (scontrol release to start)"' : ""}><td><div class="job-name" title="${esc(tip)}">${nameHtml(j)}</div><span class="secondary">${esc(sub)}</span></td>` +
+    `<td>${badge(j.state)}</td><td>${esc(j.partition || "—")}${res ? `<span class="secondary">${esc(res)}</span>` : ""}</td>` +
+    `<td>${esc(j.elapsed || "0:00")}${j.time_limit ? `<span class="secondary">of ${esc(j.time_limit)}</span>` : ""}</td>` +
+    `<td>${esc(where)}</td><td>${progressHtml(j)}</td><td class="num">${succ(j.success)}</td>` +
+    `<td class="num ${ageCls}">${fmtAge(j.log_age_s)}</td><td>${jobBadge(j.badge || "OK")}</td></tr>`;
+}
+function workerRow(w, runs) {
+  const hb = w.hb_age_s === null || w.hb_age_s === undefined
+    ? (w.state === "RUNNING" ? '<span class="red">no heartbeat</span>' : '<span class="dim">—</span>')
+    : `<span class="${w.hb_age_s > 60 ? "amber" : "dim"}">hb ${fmtAge(w.hb_age_s)}</span>${w.hb_state ? `<span class="secondary">${esc(w.hb_state)}</span>` : ""}`;
+  const run = w.current_run ? runs.find(x => x.run_id === w.current_run) || {run_id: w.current_run} : null;
+  let doing, prog = "", sc = "", la = "";
+  if (!run) doing = `<span class="dim">${w.state === "RUNNING" ? "IDLE" : ""}</span>`;
   else {
-    const scroll = el("div", "scroll");
-    const table = el("table");
-    const thead = el("thead"), hr = el("tr");
-    for (const col of COLS) hr.appendChild(el("th", "", col));
-    thead.appendChild(hr); table.appendChild(thead);
-    const tbody = el("tbody");
-    for (const j of c.jobs) tbody.appendChild(row(j));
-    table.appendChild(tbody); scroll.appendChild(table); sec.appendChild(scroll);
+    const tip = [run.run_name, run.log_path, run.started ? "started " + run.started : ""].filter(Boolean).join("\n");
+    doing = `<div class="job-name" title="${esc(tip)}">${nameHtml({name: run.run_id, wandb_url: run.wandb_url})}</div>${run.task ? `<span class="secondary">${esc(run.task)}</span>` : ""}`;
+    prog = progressHtml(run);
+    sc = succ(run.success);
+    la = `<span class="${run.log_age_s > 900 ? "amber" : ""}">${fmtAge(run.log_age_s)}</span>`;
   }
-  if (c.died && c.died.length) {
-    const box = el("div", "died");
-    box.appendChild(el("div", "t", "// ENDED WITHOUT TRAINING (24h) — " + c.died.length));
-    for (const j of c.died) {
-      const r = el("div", "r");
-      r.appendChild(el("b", "", j.job_id));
-      const nm = el("span"); nm.appendChild(nameLink(j)); nm.title = [j.task, j.log_path].filter(Boolean).join("\n"); r.appendChild(nm);
-      r.appendChild(el("span", "dim", j.state + (j.reason ? " " + j.reason : "") + " · " + (j.elapsed || "0:00") +
-        " · iter " + (j.iteration === null || j.iteration === undefined ? "none" : j.iteration)));
-      const why = el("span", "why", j.error || "no exception found in .out/.err"); why.title = j.error || ""; r.appendChild(why);
-      box.appendChild(r);
-    }
-    sec.appendChild(box);
-  }
-  if (c.gpus && c.gpus.length) {
-    const g = el("div", "gpus");
-    g.innerHTML = c.gpus.map((x) => "gpu" + x.index + " <b>" + x.util + "</b> " + x.mem_used + "/" + x.mem_total).join(" &nbsp;&middot;&nbsp; ");
-    sec.appendChild(g);
-  }
-  return sec;
+  return `<tr><td>${esc(w.job_id)}</td><td>${badge(w.state)}${w.reason ? `<span class="secondary">${esc(w.reason)}</span>` : ""}</td>` +
+    `<td>${esc(w.elapsed || "—")}${w.time_limit ? `<span class="secondary">of ${esc(w.time_limit)}</span>` : ""}</td><td>${esc(w.node || "—")}</td>` +
+    `<td>${hb}</td><td>${doing}</td><td>${prog}</td><td class="num">${sc}</td><td class="num">${la}</td></tr>`;
+}
+function channelsMarkup(chans) {
+  const sorted = chans.slice().sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0));
+  return sorted.map(ch => {
+    if (!ch.alive) return `<div class="chan-block expired">${esc(ch.name)} — expired (no workers in queue)</div>`;
+    const workers = ch.workers || [], queued = ch.queued || [], runs = ch.runs || [];
+    const meta = [[ch.partition, ch.account].filter(Boolean).join("/"), (ch.gpus_per_worker || "?") + " gpu/worker",
+      workers.length + " worker" + (workers.length === 1 ? "" : "s"), queued.length + " queued"].join(" · ");
+    let html = `<div class="chan-block"><div class="chan-head" title="${esc(ch.channel_dir + (ch.created ? "\ncreated " + ch.created : ""))}"><strong>${esc(ch.name)}</strong><span>${esc(meta)}</span></div>`;
+    html += `<div class="table-wrap"><table><thead><tr><th>Worker</th><th>State</th><th>Elapsed</th><th>Node</th><th>Heartbeat</th><th>Current run</th><th>Iteration</th><th class="num">Success</th><th class="num">Log age</th></tr></thead><tbody>${workers.map(w => workerRow(w, runs)).join("")}</tbody></table></div>`;
+    if (queued.length) html += `<div class="chan-line"><span class="k">queued: </span>${esc(queued.map(x => x.run_id + (x.task ? " (" + x.task + ")" : "")).join(" · "))}</div>`;
+    const lost = runs.filter(x => x.status === "LOST");
+    if (lost.length) html += `<div class="chan-line red">lost (worker died mid-run): ${esc(lost.map(x => x.run_id).join(" · "))}</div>`;
+    const done = runs.filter(x => x.status === "DONE").slice(0, 5);
+    if (done.length) html += `<div class="chan-line dim">recent: ${esc(done.map(x => x.run_id + " rc=" + (x.rc === null || x.rc === undefined ? "?" : x.rc) + (x.finished ? " " + x.finished : "")).join(" · "))}</div>`;
+    return html + "</div>";
+  }).join("");
+}
+function diedRow(j) {
+  const tip = [j.task, j.log_path].filter(Boolean).join("\n");
+  return `<tr><td><div class="job-name" title="${esc(tip)}">${nameHtml(j)}</div><span class="secondary">${esc(j.job_id)}</span></td>` +
+    `<td>${badge(j.state)}${j.reason ? `<span class="secondary">exit ${esc(j.reason)}</span>` : ""}</td><td>${esc(j.elapsed || "0:00")}</td>` +
+    `<td class="num">${j.iteration === null || j.iteration === undefined ? "none" : esc(j.iteration)}</td><td>${esc(j.end || "—")}</td>` +
+    `<td class="why" title="${esc(j.error || "")}">${esc(j.error || "no exception found in .out/.err")}</td></tr>`;
 }
 
-const CAP_ORDER = ["tillicum", "hyak", "delta"];
-const CAP_COLS = ["PARTITION", "TYPE", "FREE", "USED", "TOTAL", "DOWN",
-  "RUNNING j/g", "PENDING j/g", "OTHERS PENDING j/g"];
-
-function capOpen() {
-  if (/(^|[?&])cap=1(&|$)/.test(location.search)) return true;
-  return localStorage.getItem("cap-open") === "1";
-}
-function fmtQ(v, unit) {
-  if (unit === "USD") return "$" + v.toFixed(2);
-  return Math.round(v) + " " + unit;
-}
-function capDigest(clusters) {
-  const bits = [];
-  for (const n of CAP_ORDER) {
-    const cap = clusters[n] && clusters[n].capacity;
-    if (!cap || !cap.ok) continue;
-    if (cap.quota) {
-      bits.push(n + " " + fmtQ(cap.quota.used, cap.quota.unit) + "/" + fmtQ(cap.quota.total, cap.quota.unit));
-    } else if (cap.accounts && cap.accounts.length) {
-      let free = 0, total = 0;
-      for (const a of cap.accounts) { free += a.free; total += a.total; }
-      bits.push(n + " " + free + "/" + total + " gpu free");
-    }
-  }
-  return bits.join(" · ");
-}
-function quotaRow(q) {
-  const div = el("div", "quota");
-  div.appendChild(el("span", "lbl", q.label || "quota"));
+// ---------------------------------------------------------------- capacity (our sinfo/squeue/sshare/quota data)
+function fmtQ(v, unit) { return unit === "USD" ? "$" + Number(v).toFixed(2) : Math.round(v) + " " + unit; }
+function quotaMarkup(q) {
   const pct = q.total ? 100 * q.used / q.total : 0;
-  const bar = el("span", "qbar" + (pct > 90 ? " hot" : pct > 75 ? " warn" : ""));
-  const fill = el("i");
-  fill.style.width = Math.min(100, Math.max(0, pct)).toFixed(1) + "%";
-  bar.appendChild(fill);
-  div.appendChild(bar);
-  div.appendChild(el("span", "", fmtQ(q.used, q.unit) + " / " + fmtQ(q.total, q.unit) +
-    " (" + pct.toFixed(0) + "%)"));
   const meta = [];
   if (q.period) meta.push(q.period);
-  if (q.gpu_hours !== null && q.gpu_hours !== undefined) meta.push(q.gpu_hours.toFixed(0) + " gpu h");
-  if (q.mine !== null && q.mine !== undefined) {
-    meta.push((q.mine_label || "you") + ": " + fmtQ(q.mine, q.unit));
-  }
-  if (meta.length) div.appendChild(el("span", "meta", meta.join(" · ")));
+  if (q.gpu_hours !== null && q.gpu_hours !== undefined) meta.push(Number(q.gpu_hours).toFixed(0) + " gpu h");
+  if (q.mine !== null && q.mine !== undefined) meta.push((q.mine_label || "you") + ": " + fmtQ(q.mine, q.unit));
+  let html = `<div class="quota ${pct >= 95 ? "hot" : pct >= 85 ? "warn" : ""}"><span class="lbl">${esc(q.label || "quota")}</span>` +
+    `<progress class="bar" max="100" value="${Math.min(100, Math.max(0, pct)).toFixed(1)}"></progress>` +
+    `<span>${esc(fmtQ(q.used, q.unit) + " / " + fmtQ(q.total, q.unit))} (${pct.toFixed(0)}%)</span>${meta.length ? `<span class="dim">${esc(meta.join(" · "))}</span>` : ""}</div>`;
   if (q.users && q.users.length) {
-    const wrap = el("div");
-    wrap.appendChild(div);
-    wrap.appendChild(leaderboard(q));
-    return wrap;
+    const top = q.users[0], max = Math.max(...q.users.map(u => u.cost)) || 1, total = q.users.reduce((a, u) => a + u.cost, 0) || 1;
+    html += `<details class="lb" data-keep="lb-${esc(q.label || "")}"><summary>SPENDING LEADERBOARD<span>${q.users.length} users · top ${esc(top.user)} ${esc(fmtQ(top.cost, q.unit))}</span></summary>` +
+      `<div class="table-wrap"><table><thead><tr><th class="num">#</th><th>User</th><th class="num">Jobs</th><th class="num">Cost</th><th class="num">Share</th><th></th></tr></thead><tbody>` +
+      q.users.map((u, i) => `<tr class="${u.user === q.mine_label ? "me" : ""}"><td class="num">${i + 1}</td><td>${esc(u.user)}</td><td class="num">${u.jobs}</td><td class="num">${esc(fmtQ(u.cost, q.unit))}</td><td class="num">${(100 * u.cost / total).toFixed(1)}%</td><td><progress class="bar" max="${max}" value="${u.cost}"></progress></td></tr>`).join("") +
+      `</tbody></table></div></details>`;
   }
-  return div;
+  return html;
 }
-function leaderboard(q) {
-  const d = el("details", "lb");
-  const key = "lb-open-" + (q.label || "").replace(/\s+/g, "-");
-  try { d.open = localStorage.getItem(key) === "1"; } catch (e) {}
-  d.addEventListener("toggle", () => { try { localStorage.setItem(key, d.open ? "1" : "0"); } catch (e) {} });
-  const top = q.users[0];
-  const sum = el("summary", "", "// SPENDING LEADERBOARD");
-  sum.appendChild(el("span", "digest", q.users.length + " users · top " + top.user + " " + fmtQ(top.cost, q.unit)));
-  d.appendChild(sum);
-  const max = Math.max(...q.users.map((u) => u.cost)) || 1;
-  const total = q.users.reduce((a, u) => a + u.cost, 0) || 1;
-  const scroll = el("div", "scroll"), table = el("table");
-  const thead = el("thead"), hr = el("tr");
-  for (const c of ["#", "USER", "JOBS", "COST", "SHARE", ""]) hr.appendChild(el("th", "", c));
-  thead.appendChild(hr); table.appendChild(thead);
-  const tb = el("tbody");
-  q.users.forEach((u, i) => {
-    const tr = el("tr" + "", u.user === q.mine_label ? "me" : "");
-    tr.appendChild(el("td", "num", String(i + 1)));
-    tr.appendChild(el("td", "", u.user));
-    tr.appendChild(el("td", "num", String(u.jobs)));
-    tr.appendChild(el("td", "num", fmtQ(u.cost, q.unit)));
-    tr.appendChild(el("td", "num", (100 * u.cost / total).toFixed(1) + "%"));
-    const bt = el("td"); const bar = el("span", "bar lbbar"); const fill = el("i");
-    fill.style.width = (100 * u.cost / max).toFixed(1) + "%"; bar.appendChild(fill); bt.appendChild(bar);
-    tr.appendChild(bt);
-    tb.appendChild(tr);
-  });
-  table.appendChild(tb); scroll.appendChild(table); d.appendChild(scroll);
-  return d;
-}
-function accountsTable(rows) {
-  const scroll = el("div", "scroll"), table = el("table");
-  const thead = el("thead"), hr = el("tr");
-  for (const c of ["ACCOUNT", "PARTITION", "GPUS FREE", "USED", "TOTAL"]) hr.appendChild(el("th", "", c));
-  thead.appendChild(hr); table.appendChild(thead);
-  const tb = el("tbody");
-  for (const a of rows) {
-    const tr = el("tr");
-    tr.appendChild(el("td", "", a.account));
-    tr.appendChild(el("td", "", a.partition));
-    tr.appendChild(el("td", "num " + (a.free > 0 ? "free" : "zero"), String(a.free)));
-    tr.appendChild(el("td", "num", String(a.used)));
-    tr.appendChild(el("td", "num", String(a.total)));
-    tb.appendChild(tr);
-  }
-  table.appendChild(tb); scroll.appendChild(table);
-  return scroll;
-}
-function gpuTable(cap) {
+function gpuTableMarkup(cap) {
   const byPart = {};
   for (const q of cap.queue || []) byPart[q.partition] = q;
-  const scroll = el("div", "scroll"), table = el("table");
-  const thead = el("thead"), hr = el("tr");
-  for (const c of CAP_COLS) hr.appendChild(el("th", "", c));
-  thead.appendChild(hr); table.appendChild(thead);
-  const tb = el("tbody");
   let prev = null;
-  for (const g of cap.gpus) {
-    const tr = el("tr");
-    tr.appendChild(el("td", "", g.partition));
-    tr.appendChild(el("td", "", g.type));
-    tr.appendChild(el("td", "num " + (g.free > 0 ? "free" : "zero"), String(g.free)));
-    tr.appendChild(el("td", "num", String(g.used)));
-    tr.appendChild(el("td", "num", String(g.total)));
-    tr.appendChild(el("td", "num " + (g.down > 0 ? "dn" : "zero"), String(g.down)));
+  const rows = cap.gpus.map(g => {
     const q = g.partition === prev ? null : byPart[g.partition];  // queue numbers once per partition
-    tr.appendChild(el("td", "num", q ? q.running_jobs + " / " + q.running_gpus : ""));
-    tr.appendChild(el("td", "num", q ? q.pending_jobs + " / " + q.pending_gpus : ""));
-    tr.appendChild(el("td", "num", q ? q.pending_others_jobs + " / " + q.pending_others_gpus : ""));
     prev = g.partition;
-    tb.appendChild(tr);
-  }
-  table.appendChild(tb); scroll.appendChild(table);
-  return scroll;
+    const free = `<td class="num ${g.free > 0 ? "free" : "zero"}"${g.stranded ? ` title="${g.stranded} idle, but the node has no free CPUs/memory"` : ""}>${g.free}${g.stranded ? ` (+${g.stranded} cpu-bound)` : ""}</td>`;
+    return `<tr><td>${esc(g.partition)}</td><td>${esc(g.type)}</td>${free}<td class="num">${g.used}</td><td class="num">${g.total}</td>` +
+      `<td class="num ${g.down > 0 ? "amber" : "zero"}">${g.down}</td><td class="num">${q ? q.running_jobs + " / " + q.running_gpus : ""}</td>` +
+      `<td class="num">${q ? q.pending_jobs + " / " + q.pending_gpus : ""}</td><td class="num">${q ? q.pending_others_jobs + " / " + q.pending_others_gpus : ""}</td></tr>`;
+  }).join("");
+  return `<div class="table-wrap"><table><thead><tr><th>Partition</th><th>Type</th><th class="num">Free</th><th class="num">Used</th><th class="num">Total</th><th class="num">Down</th><th class="num">Running j/g</th><th class="num">Pending j/g</th><th class="num">Others pending j/g</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-function capBlock(name, cap) {
-  const box = el("div", "cb");
-  box.appendChild(el("div", "h3", name));
-  if (!cap) { box.appendChild(el("div", "empty", "no data")); return box; }
-  if (!cap.ok) { box.appendChild(el("div", "offline", "OFFLINE: " + (cap.error || "unknown"))); return box; }
-  if (cap.quota) box.appendChild(quotaRow(cap.quota));
+function fairshareMarkup(rows) {
+  const fmtFs = v => v == null ? "—" : Number(v).toFixed(3);
+  const fmtX = v => v == null || !isFinite(v) ? "—" : v >= 10 ? "≫1" : Number(v).toFixed(2);
+  const pct = v => v == null ? "—" : (100 * v).toFixed(1) + "%";
+  return `<div class="table-wrap"><table><thead><tr><th>Account</th><th class="num">Fairshare</th><th class="num">My usage / share in acct</th><th class="num">My level FS</th><th class="num">Acct level FS</th></tr></thead><tbody>` +
+    rows.map(r => { const fs = r.fairshare;
+      return `<tr><td>${esc(r.account)}</td><td class="num ${fs == null ? "zero" : fs < 0.2 ? "fs-low" : fs < 0.5 ? "amber" : "free"}">${fmtFs(fs)}</td>` +
+        `<td class="num" title="fraction of the account's usage that is mine / my share of the account">${pct(r.usage_of_account)} / ${pct(r.share_of_account)}</td>` +
+        `<td class="num">${fmtX(r.user_level_fs)}</td><td class="num">${fmtX(r.account_level_fs)}</td></tr>`; }).join("") + `</tbody></table></div>`;
+}
+function hyakallocCompact(rows) {
+  return `<div class="table-wrap"><table><thead><tr><th>Account</th><th>Partition</th><th class="num">GPUs free</th><th class="num">Used</th><th class="num">Total</th></tr></thead><tbody>` +
+    rows.map(a => `<tr><td>${esc(a.account)}</td><td>${esc(a.partition)}</td><td class="num ${a.free > 0 ? "free" : "zero"}">${a.free}</td><td class="num">${a.used}</td><td class="num">${a.total}</td></tr>`).join("") + `</tbody></table></div>`;
+}
+function capacityMarkup(c) {
+  const cap = c.capacity;
+  if (!cap) return '<div class="empty">No capacity data.</div>';
+  if (!cap.ok) return `<div class="warn-line">capacity OFFLINE: ${esc(cap.error || "unknown")}</div>`;
+  let html = "";
+  if (cap.quota) html += `<div class="sub-head">Allocation budget</div>` + quotaMarkup(cap.quota);
+  if (cap.accounts && cap.accounts.length && !(c.allocations || []).length) html += `<div class="sub-head">Our allocations <span>hyakalloc</span></div>` + hyakallocCompact(cap.accounts);
+  html += `<div class="sub-head">Partition capacity &amp; queue <span>sinfo / squeue · cluster-wide${cap.accounts && cap.accounts.length ? " (reachable via ckpt)" : ""}</span></div>`;
+  html += cap.gpus && cap.gpus.length ? gpuTableMarkup(cap) : '<div class="empty">No GPU partitions.</div>';
+  if (cap.fairshare && cap.fairshare.length) html += `<div class="sub-head">Fairshare <span>sshare · 0.5 = exactly my share, lower = lower priority; level FS &lt; 1 = over share</span></div>` + fairshareMarkup(cap.fairshare);
+  return html;
+}
+function capDigest(c) {
+  const cap = c.capacity;
+  if (!cap || !cap.ok) return "";
+  if (cap.quota) return fmtQ(cap.quota.used, cap.quota.unit) + " / " + fmtQ(cap.quota.total, cap.quota.unit) + " budget used";
   if (cap.accounts && cap.accounts.length) {
-    box.appendChild(el("div", "cap-note", "our allocations (hyakalloc)"));
-    box.appendChild(accountsTable(cap.accounts));
-    box.appendChild(el("div", "cap-note", "cluster-wide (reachable via ckpt)"));
+    let free = 0, total = 0;
+    for (const a of cap.accounts) { free += a.free; total += a.total; }
+    return free + " / " + total + " allocation GPUs free";
   }
-  if (cap.gpus && cap.gpus.length) box.appendChild(gpuTable(cap));
-  else box.appendChild(el("div", "empty", "no gpu partitions"));
-  return box;
+  return "";
 }
-function capPanel(clusters) {
-  const d = el("details", "cap");
-  d.id = "cap";
-  d.open = capOpen();
-  const sum = el("summary", "", "// CLUSTER CAPACITY & QUOTAS");
-  sum.appendChild(el("span", "digest", capDigest(clusters)));
-  d.appendChild(sum);
-  const body = el("div", "body");
-  for (const n of CAP_ORDER) {
-    if (!(n in clusters)) continue;
-    body.appendChild(capBlock(n, clusters[n].capacity));
+function allocationsMarkup(c) {
+  const groups = {};
+  for (const allocation of c.allocations || []) {
+    if (!allocation.total.gpus || !supportedGpu(allocation.partition)) continue;
+    (groups[allocation.account] ||= []).push(allocation);
   }
-  d.appendChild(body);
-  d.addEventListener("toggle", () => localStorage.setItem("cap-open", d.open ? "1" : "0"));
-  return d;
+  const running = (c.jobs || []).filter(j => ['RUNNING', 'COMPLETING', 'SUSPENDED'].includes(j.state));
+  let html = Object.entries(groups).sort(([a], [b]) => a.localeCompare(b)).map(([account, rows]) => {
+    const sum = (key, resource) => rows.reduce((n, a) => n + a[key][resource], 0);
+    return `<section class="allocation-group"><div class="allocation-group-head"><h3>${esc(account)}</h3><span>${sum('free', 'gpus')} / ${sum('total', 'gpus')} GPUs free · ${sum('free', 'cpus')} / ${sum('total', 'cpus')} CPUs free</span></div><div class="table-wrap"><table class="allocation-table"><thead><tr><th>Partition / Slurm account</th><th>Resource</th><th>Total allocation</th><th>Account used</th><th>Yours</th><th>Free to account</th></tr></thead><tbody>${rows.map(a => {
+      const matching = running.filter(j => j.account === a.partition + '-' + a.account);
+      const mine = key => matching.reduce((n, j) => n + (Number(key === 'gpus' ? j.gpu_count : j.cpus) || 0), 0);
+      const resource = (key, label, own) => `<tr><td>${label}</td><td>${esc(a.total[key])}</td><td>${esc(a.used[key])}</td><td>${own}</td><td class="free-value ${key === 'gpus' && !a.free[key] ? 'exhausted' : ''}">${esc(a.free[key])}</td></tr>`;
+      return `<tr><td rowspan="3" class="allocation-partition"><strong>${esc(a.partition)}</strong><span class="secondary">${esc(a.partition + '-' + a.account)}</span><progress class="bar" max="${a.total.gpus}" value="${Math.max(0, a.free.gpus)}" aria-label="${esc(account + ' ' + a.partition)} GPUs free"></progress><span class="allocation-state ${a.free.gpus ? '' : 'exhausted'}">${a.free.gpus ? a.free.gpus + ' GPUs free' : 'GPU allocation full'}</span></td><td>GPUs</td><td>${a.total.gpus}</td><td>${a.used.gpus}</td><td>${mine('gpus')}</td><td class="free-value ${!a.free.gpus ? 'exhausted' : ''}">${a.free.gpus}</td></tr>${resource('cpus', 'CPUs', mine('cpus'))}${resource('memory', 'Memory', '—')}`;
+    }).join('')}</tbody></table></div></section>`;
+  }).join('');
+  if (!html) html = `<div class="empty">${esc(c.allocation_error || 'No matching account allocations.')}</div>`;
+  const pool = (c.checkpoint_pool || []).filter(p => supportedGpu('gpu-' + p.model));
+  if (pool.length || c.checkpoint) {
+    const ck = (c.accounts || []).filter(([a]) => String(a).startsWith('ckpt-')).map(([a]) => a);
+    html += `<div class="checkpoint-summary"><span class="badge">SHARED / PREEMPTIBLE</span><strong>Checkpoint GPU pool</strong>` +
+      (c.checkpoint ? `<span class="checkpoint-resource">hyakalloc idle: ${c.checkpoint.gpus} GPUs · ${c.checkpoint.cpus} CPUs</span>` : '') +
+      pool.map(p => `<span class="checkpoint-resource">${esc(p.model)}: ${p.free} / ${p.total} GPUs free</span>`).join('') +
+      `<p>A40 / L40 and newer GPU classes only. Outside your owned allocation; shared jobs can be interrupted. Accounts: ${esc(ck.join(', ') || 'No checkpoint associations reported')}.</p></div>`;
+  }
+  return html;
 }
 
-function render(data) {
-  const root = document.getElementById("clusters");
-  root.textContent = "";
+// ---------------------------------------------------------------- plain-ssh hosts (h100)
+const JOBS_HEAD = '<tr><th>Job / name</th><th>State</th><th>Partition / GPUs</th><th>Elapsed / limit</th><th>Node / pending reason</th><th>Iteration</th><th class="num">Success</th><th class="num">Log age</th><th>Badge</th></tr>';
+const PROCS_HEAD = '<tr><th class="num">PID</th><th>Name / run</th><th>User</th><th>GPUs</th><th class="num">GPU mem</th><th>Elapsed</th><th class="num">CPU %</th><th>Container</th><th>Iteration</th><th class="num">Success</th><th class="num">Log age</th><th>Badge</th></tr>';
+const isHost = n => HOST_TABS.includes(n);
+function fmtMiB(v) {
+  if (v === null || v === undefined) return "—";
+  return v >= 1024 ? (v / 1024).toFixed(v >= 10240 ? 0 : 1) + " GiB" : Math.round(v) + " MiB";
+}
+function fmtBytes(v) {
+  if (v === null || v === undefined) return "—";
+  const u = ["B", "K", "M", "G", "T", "P"]; let i = 0;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return (v >= 100 || i === 0 ? v.toFixed(0) : v.toFixed(1)) + u[i];
+}
+function fmtUptime(s) {
+  if (s === null || s === undefined) return "—";
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return (d ? d + "d " : "") + (d || h ? h + "h " : "") + m + "m";
+}
+const gpuProcs = c => (c.jobs || []).filter(j => (j.gpu_indices || []).length);
+function hostMetricsMarkup(c) {
+  const card = (label, value, sub) => `<div class="metric"><div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(value ?? '—')}</div><div class="metric-sub">${esc(sub)}</div></div>`;
+  const gpus = c.gpus || [], sys = c.system || {};
+  const busy = gpus.filter(g => g.busy).length;
+  const used = gpus.reduce((n, g) => n + (g.mem_used_mib || 0), 0), total = gpus.reduce((n, g) => n + (g.mem_total_mib || 0), 0);
+  const cpuOnly = (c.jobs || []).length - gpuProcs(c).length;
+  const load = sys.load ? sys.load.map(x => x === null ? "—" : Number(x).toFixed(2)) : null;
+  return card("GPUs busy", gpus.length ? busy + "/" + gpus.length : null, "has a process or util > 5 %") +
+    card("GPU memory used", gpus.length ? fmtMiB(used) : null, "of " + fmtMiB(total) + " total") +
+    card("Processes", gpuProcs(c).length, "on GPUs" + (cpuOnly ? " · +" + cpuOnly + " CPU-only runs" : "")) +
+    card("Load", load ? load[0] : null, (load ? "5m " + load[1] + " · 15m " + load[2] : "—") + (sys.cpus ? " · " + sys.cpus + " CPUs" : "")) +
+    card("RAM", sys.ram_used_mib === null || sys.ram_used_mib === undefined ? null : fmtMiB(sys.ram_used_mib), "of " + fmtMiB(sys.ram_total_mib));
+}
+function gpuGridMarkup(c) {
+  const byPid = {};
+  for (const j of c.jobs || []) byPid[j.job_id] = j;
+  return (c.gpus || []).map(g => {
+    const util = g.util ?? 0, mem = g.mem_total_mib ? 100 * (g.mem_used_mib || 0) / g.mem_total_mib : 0;
+    const owners = (g.pids || []).map(p => { const j = byPid[String(p)]; return `${esc(j ? j.name : "pid")}${j && j.container ? ` <span class="dim">[${esc(j.container)}]</span>` : ""} <span class="dim">${esc(p)}</span>`; });
+    const power = g.power_w === null || g.power_w === undefined ? "—" : Math.round(g.power_w) + (g.power_limit_w ? "/" + Math.round(g.power_limit_w) : "") + " W";
+    return `<div class="gpu${g.busy ? " busy" : ""}" title="${esc(g.name + "\n" + g.uuid)}"><div class="gpu-top"><strong>GPU ${esc(g.index)}</strong><span>${esc(String(g.name || "").replace(/^NVIDIA /, ""))}</span></div>` +
+      `<div class="bar"><div class="bar-fill${util >= 90 ? " hot" : ""}" style="width:${Math.min(100, Math.max(0, util))}%"></div></div>` +
+      `<div class="gpu-stats"><span>util ${g.util ?? "—"}%</span><span>${fmtMiB(g.mem_used_mib)} / ${fmtMiB(g.mem_total_mib)} (${mem.toFixed(0)}%)</span></div>` +
+      `<div class="gpu-stats"><span>${g.temp_c ?? "—"} °C</span><span>${esc(power)}</span></div>` +
+      `<div class="gpu-owner">${owners.length ? owners.join("<br>") : '<span class="dim">idle</span>'}</div></div>`;
+  }).join("") || '<div class="empty">No GPUs reported.</div>';
+}
+function procRow(j) {
+  const tip = [j.cmd, j.task, j.log_path].filter(Boolean).join("\n");
+  const ageCls = j.log_age_s > 900 ? "amber" : "";
+  const gpus = (j.gpu_indices || []).length ? esc(j.gpu_indices.join(",")) : '<span class="dim">cpu</span>';
+  return `<tr><td class="num">${esc(j.job_id)}</td><td><div class="job-name" title="${esc(tip)}">${nameHtml(j)}</div>${j.task && j.task !== j.name ? `<span class="secondary">${esc(j.task)}</span>` : ""}</td>` +
+    `<td>${esc(j.user || "—")}</td><td>${gpus}</td><td class="num">${fmtMiB(j.gpu_mem_mib)}</td><td>${esc(j.elapsed || "—")}</td>` +
+    `<td class="num">${j.cpu_pct === null || j.cpu_pct === undefined ? "—" : Number(j.cpu_pct).toFixed(0)}</td><td>${j.container ? esc(j.container) : '<span class="dim">host</span>'}</td>` +
+    `<td>${progressHtml(j)}</td><td class="num">${succ(j.success)}</td><td class="num ${ageCls}">${fmtAge(j.log_age_s)}</td><td>${jobBadge(j.badge || "OK")}</td></tr>`;
+}
+function containersMarkup(c) {
+  return (c.containers || []).map(x => `<tr><td><span class="job-name">${esc(x.name)}</span><span class="secondary">${esc(x.id)}</span></td><td>${esc(x.image)}</td><td>${esc(x.status)}</td></tr>`).join("") ||
+    `<tr><td colspan="3" class="empty">${esc(c.containers_error ? "docker unavailable: " + c.containers_error : "No running containers.")}</td></tr>`;
+}
+function hostSystemMarkup(c) {
+  const sys = c.system || {};
+  const disks = (sys.disks || []).map(d => `<div class="personal-storage-card host-disk ${quotaClass(d.pct ?? 0)}"><div class="storage-path">${esc(d.mount)}</div>` +
+    `<div class="personal-storage-value">${esc(fmtBytes(d.used))}<span>used of ${esc(fmtBytes(d.size))}</span></div>` +
+    `<div class="storage-percentage">${d.pct === null || d.pct === undefined ? "—" : esc(d.pct) + "%"} <span>${esc(fmtBytes(d.avail))} free · ${esc(d.device || "")}</span></div>` +
+    (d.ephemeral ? '<span class="eph">ephemeral: wiped when the instance stops</span>' : "") + `</div>`).join("");
+  const users = (sys.users || []).map(u => `${esc(u.user)} <span class="dim">${esc(u.tty)} · ${esc(u.since)}${u.from ? " · " + esc(u.from) : ""}</span>`);
+  return `<div class="storage-label">DISKS</div><div class="sys-grid">${disks || '<div class="empty">No disks reported.</div>'}</div>` +
+    `<div class="sub-head">Machine</div><div class="sys-line"><span class="lbl">uptime</span>${esc(fmtUptime(sys.uptime_s))}</div>` +
+    `<div class="sys-line"><span class="lbl">cpus</span>${esc(sys.cpus ?? "—")} · load ${esc((sys.load || []).map(x => x === null ? "—" : Number(x).toFixed(2)).join(" / ") || "—")}</div>` +
+    `<div class="sys-line"><span class="lbl">ram</span>${esc(fmtMiB(sys.ram_used_mib))} / ${esc(fmtMiB(sys.ram_total_mib))}</div>` +
+    `<div class="sub-head">Logged in <span>who · shared ${esc(c.user || "")} login</span></div><div class="sys-line">${users.length ? users.join("<br>") : '<span class="dim">nobody logged in interactively</span>'}</div>`;
+}
+function hostDiskAlerts(c) {
+  return ((c.system || {}).disks || []).filter(d => d.pct >= 85).sort((a, b) => b.pct - a.pct)
+    .map(d => `<div class="alert ${d.pct >= 95 ? "hot" : ""}">⚠ ${esc(c.host || "")}:${esc(d.mount)}: ${esc(fmtBytes(d.used))} / ${esc(fmtBytes(d.size))} (${esc(d.pct)}% full)${d.ephemeral ? " — ephemeral instance store" : ""}</div>`).join("");
+}
+
+// ---------------------------------------------------------------- page
+function snapAge() { return generated ? Math.max(0, Math.round((Date.now() - generated) / 1000)) : null; }
+function tabsMarkup(clusters) {
+  return ORDER.map((n, i) => {
+    const c = clusters[n];
+    const dot = !c ? "" : !c.ok ? "offline" : c.error ? "warn" : "online";
+    const jobs = c && c.jobs ? (isHost(n) ? gpuProcs(c).length : c.jobs.filter(j => !j.held).length) : null;
+    return `<button class="tab${n === cluster ? " active" : ""}" data-cluster="${n}"><span>0${i + 1}</span> ${esc(LABEL[n])}${jobs !== null ? `<b>${jobs}</b>` : ""}<i class="${dot}" title="${esc(c ? (c.ok ? (c.error ? "partial: " + c.error : "online") : "offline: " + (c.error || "")) : "no data")}"></i></button>`;
+  }).join("");
+}
+function metricsMarkup(c, local) {
+  const card = (label, value, sub, cls = "") => `<div class="metric ${cls}"><div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(value ?? '—')}</div><div class="metric-sub">${esc(sub)}</div></div>`;
+  const jobs = c.jobs || [];
+  if (local) {
+    return card("Local jobs", jobs.length, "train / play / collect / probes") +
+      (c.gpus || []).map(g => card("GPU " + g.index, g.util, (g.mem_used || "?") + " / " + (g.mem_total || "?") + " memory", "gpu-card")).join("");
+  }
+  const u = c.usage;
+  const running = jobs.filter(j => j.state === "RUNNING").length;
+  const held = u && u.held !== undefined ? u.held : jobs.filter(j => j.held).length;
+  const pending = u && u.held !== undefined ? u.pending : jobs.filter(j => j.state === "PENDING" && !j.held).length;
+  return card("Nodes in use", u ? u.nodes : null, "Distinct allocated nodes") + card("GPUs allocated", u ? u.gpus : null, "Your active jobs") +
+    card("CPUs allocated", u ? u.cpus : null, "Your active jobs") + card("Running jobs", u ? u.running : running, "Including completing / suspended") +
+    card("Pending jobs", pending, "Waiting for resources" + (held ? " · " + held + " held (not counted)" : ""));
+}
+function connectionMarkup(c, n) {
+  const s = snapAge();
+  if (data.pending) return ["warning", "<strong>First poll in progress…</strong> the poller has not written a snapshot yet."];
+  if (data.error) return ["warning", `<strong>Poller error</strong> · ${esc(data.error)}`];
+  if (!c) return ["warning", "<strong>No data for this target</strong> in the current snapshot."];
+  if (!c.ok && isHost(n)) return ["warning", `<strong>Host connection unavailable</strong> · OFFLINE: ${esc(c.error || "unknown")}<br>${esc(SSH_ALIAS[n] || n)} uses key auth (BatchMode, no ControlMaster); test it from the dashboard host:<br><code>ssh ${esc(SSH_ALIAS[n] || n)} true</code>`];
+  if (!c.ok) return ["warning", `<strong>Cluster connection unavailable</strong> · OFFLINE: ${esc(c.error || "unknown")}<br>Re-open the SSH master on the dashboard host:<br><code>ssh ${esc(SSH_ALIAS[n] || n)}</code>`];
+  const parts = [];
+  if (c.error) parts.push(`<strong>Partial data</strong> · ${esc(c.error)}`);
+  if (s !== null && s > STALE_S) parts.push(`<strong>Reading is stale</strong> · snapshot ${fmtAge(s)} old (poller every 60 s).`);
+  if (parts.length) return ["warning", parts.join("<br>")];
+  return ["", `<span class="status-dot"></span>Live · ledger poller → ${esc(n === "local" ? "this machine" : SSH_ALIAS[n] || n)}${isHost(n) ? " (ssh, key auth)" : ""} · snapshot ${fmtAge(s)} ago · refresh in ${countdown}s`];
+}
+function show(id, on) { $(id).hidden = !on; }
+function keepOpen(fn) {
+  const open = new Set([...document.querySelectorAll('details[open][data-keep]')].map(el => el.dataset.keep));
+  fn();
+  for (const el of document.querySelectorAll('details[data-keep]')) if (open.has(el.dataset.keep)) el.open = true;
+}
+
+function render() {
+  if (!data) return;
   const clusters = data.clusters || {};
-  const names = ORDER.filter((n) => n in clusters).concat(Object.keys(clusters).filter((n) => !ORDER.includes(n)));
-  let running = 0, pending = 0;
-  for (const n of names) {
-    root.appendChild(section(n, clusters[n]));
-    for (const j of clusters[n].jobs || []) { if (j.state === "RUNNING") running++; else pending++; }
+  $("tabs").innerHTML = tabsMarkup(clusters);
+  for (const t of document.querySelectorAll("#tabs .tab")) t.onclick = () => {
+    cluster = t.dataset.cluster;
+    try { localStorage.setItem("observatory-cluster", cluster); } catch (e) {}
+    $("job-search").value = "";
+    render();
+  };
+  const host = isHost(cluster), c = clusters[cluster] || {jobs: []}, local = cluster === "local" || host;  // hosts hide the Slurm panels like local
+  const s = snapAge();
+  $("title").textContent = host && c.label ? c.label : LABEL[cluster];
+  const who = c.user ? c.user + "@" + (c.host || SSH_ALIAS[cluster] || cluster) : (SSH_ALIAS[cluster] || "this machine");
+  $("subtitle").textContent = `${who} · snapshot ${s === null ? "—" : fmtAge(s) + " ago"}`;
+  $("aside-age").textContent = `ledger poller · read only · snapshot ${s === null ? "—" : fmtAge(s) + " ago"}`;
+  const [cls, html] = connectionMarkup(clusters[cluster], cluster);
+  $("connection").className = cls;
+  $("connection").innerHTML = html;
+  $("metrics").innerHTML = host ? hostMetricsMarkup(c) : metricsMarkup(c, local);
+
+  keepOpen(() => {
+    // jobs
+    const q = $("job-search").value.toLowerCase();
+    const jobs = (c.jobs || []).filter(j => Object.values(j).join(" ").toLowerCase().includes(q));
+    const nHeld = (c.jobs || []).filter(j => j.held).length;
+    $("job-count").textContent = (c.jobs || []).length - nHeld + (nHeld ? " + " + nHeld + " held" : "");
+    $("jobs-sub").textContent = host ? "Every GPU process (any user, any container) + our train / play / collect / probe runs · iteration / success when stdout is a file"
+      : local ? "Python train / play / collect / probe processes on this machine" : "Live allocations and pending work · iteration / success from the job logs";
+    $("jobs-title").textContent = host ? "Processes" : "Your jobs";
+    $("jobs-head").innerHTML = host ? PROCS_HEAD : JOBS_HEAD;
+    $("jobs-table").className = host ? "host-procs" : "";
+    $("job-search").placeholder = host ? "Filter processes…" : "Filter jobs…";
+    $("jobs").innerHTML = jobs.map(host ? procRow : jobRow).join("") || `<tr><td colspan="${host ? 12 : 9}" class="empty">${c.ok === false ? (host ? "Host offline." : "Cluster offline.") : (c.jobs || []).length ? "No matching jobs." : host ? "No processes." : "No jobs."}</td></tr>`;
+
+    // plain-ssh host panels
+    show("p-gpus", host);
+    show("p-host-bottom", host);
+    if (host) {
+      $("gpu-count").textContent = (c.gpus || []).filter(g => g.busy).length + "/" + (c.gpus || []).length + " busy";
+      $("gpu-grid").innerHTML = gpuGridMarkup(c);
+      $("ctr-count").textContent = (c.containers || []).length;
+      $("containers").innerHTML = containersMarkup(c);
+      $("host-system").innerHTML = hostSystemMarkup(c);
+    }
+
+    // channels
+    const chans = Array.isArray(c.channels) ? c.channels : [];
+    show("p-channels", !local && (chans.length > 0 || !!c.channels_error));
+    $("chan-count").textContent = chans.filter(x => x.alive).length;
+    $("channels").innerHTML = (c.channels_error ? `<div class="warn-line">channels: ${esc(c.channels_error)}</div>` : "") + channelsMarkup(chans);
+
+    // died
+    const died = c.died || [];
+    show("p-died", !local && died.length > 0);
+    $("died-count").textContent = died.length;
+    $("died").innerHTML = died.map(diedRow).join("");
+
+    // availability
+    show("p-avail", !local);
+    const digest = capDigest(c);
+    $("avail-sub").textContent = "hyakalloc allocations · partition capacity · queue pressure · fairshare · quotas" + (digest ? " · " + digest : "");
+    $("availability").innerHTML = local ? "" : allocationsMarkup(c);
+    $("capacity").innerHTML = local ? "" : capacityMarkup(c);
+
+    // weirdlab
+    const wa = c.weirdlab_gpu_activity;
+    show("p-lab", !local && !!wa && ((wa.accounts || []).length > 0 || (wa.jobs || []).length > 0 || (!!wa.error && cluster !== "delta")));
+    const openLab = new Set([...document.querySelectorAll('#weirdlab-activity details[open]')].map(el => el.dataset.user));
+    $("weirdlab-activity").innerHTML = weirdlabMarkup(wa, c.user, openLab);
+
+    // storage
+    show("p-bottom", !local);
+    $("storage").disabled = !!c.storage_loading;
+    $("storage").textContent = c.storage_loading ? "Checking…" : "Check storage";
+    $("storage-time").textContent = (c.storage ? `Last checked ${age(c.storage_collected_at || c.storage.collected_at)}` : "Never checked") + " · auto every 30 min · or on demand";
+    const alerts = storageAlerts(c.storage);
+    const alertHtml = alerts.map(a => `<div class="alert ${a.hot ? "hot" : ""}">⚠ ${esc(a.path)}: ${esc(a.used)} / ${esc(a.limit)} (${a.pct.toFixed(0)}% of ${esc(a.kind)})</div>`).join("");
+    $("storage-results").innerHTML = (storageNote ? `<p class="warning">${esc(storageNote)}</p>` : "") + (c.storage_error ? `<p class="warning">${esc(c.storage_error)}</p>` : "") +
+      (alertHtml ? `<div class="storage-alert">${alertHtml}</div>` : "") + storageMarkup(c.storage);
+    // header alerts: personal quotas only (a full personal quota kills jobs; shared filesets sit near full for weeks)
+    $("alerts").innerHTML = host ? hostDiskAlerts(c) : local ? "" : alertHtml && alerts.filter(a => a.kind === "personal quota").map(a => `<div class="alert ${a.hot ? "hot" : ""}">⚠ ${esc(a.path)}: ${esc(a.used)} / ${esc(a.limit)} (${a.pct.toFixed(0)}% of your personal quota) — jobs die at the first checkpoint save when it fills</div>`).join("");
+
+    // accounts
+    $("accounts").innerHTML = (c.accounts || []).map(([a, p, qos]) => `<div class="account">${esc(a)}<span class="secondary">${esc(p || 'No partition restriction in association')} · QoS: ${esc(qos || '—')}</span></div>`).join('') || `<div class="empty">${esc(c.obs_error ? "Associations unavailable: " + c.obs_error : "No associations available.")}</div>`;
+    if (c.obs_warnings && c.obs_warnings.length) $("accounts").innerHTML += `<p>${c.obs_warnings.map(esc).join('<br>')}</p>`;
+
+    // recent
+    show("p-recent", !local);
+    $("recent").innerHTML = (c.recent || []).slice().reverse().map(j => `<tr><td>${esc(j.id)}</td><td>${esc(j.name)}</td><td>${badge(j.state)}</td><td>${esc(j.elapsed)}</td><td>${esc(j.exit_code)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No recent accounting records available.</td></tr>';
+  });
+  if (c.storage_loading && !storagePoll) storagePoll = setTimeout(() => { storagePoll = null; load(); }, 3000);
+  tick();
+}
+function tick() {
+  const s = snapAge();
+  $("updated").textContent = `snapshot ${s === null ? "—" : fmtAge(s) + " ago"} · refresh in ${countdown}s · r = refresh`;
+  if (data && !data.pending && data.clusters && data.clusters[cluster] && data.clusters[cluster].ok && !data.clusters[cluster].error && (s === null || s <= STALE_S)) {
+    const [, html] = connectionMarkup(data.clusters[cluster], cluster);
+    $("connection").innerHTML = html;
   }
-  root.appendChild(capPanel(clusters));
-  document.getElementById("count").firstChild.textContent = running + " running · " + pending + " queued · refresh in ";
-  const err = document.getElementById("err");
-  err.hidden = !data.error; err.textContent = data.error || "";
-  generated = data.generated ? new Date(data.generated) : null;
-  if (data.pending) document.getElementById("age").textContent = "first poll in progress…";
-  tickAge();
 }
-
-function tickAge() {
-  const age = document.getElementById("age"), dot = document.getElementById("dot");
-  if (!generated) return;
-  const s = Math.max(0, Math.round((Date.now() - generated) / 1000));
-  age.textContent = "snapshot " + fmtAge(s) + " ago";
-  dot.classList.toggle("stale", s > 300);
-}
-
-async function refresh() {
+async function load() {
   countdown = REFRESH_S;
   try {
-    const r = await fetch("/api/jobs", { cache: "no-store" });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error || r.status);
-    render(data);
+    const r = await fetch("/api/jobs", {cache: "no-store"});
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.error || r.status);
+    data = body;
+    generated = data.generated ? new Date(data.generated) : null;
+    render();
   } catch (e) {
-    document.getElementById("age").textContent = "fetch failed: " + e.message;
-    document.getElementById("dot").classList.add("stale");
+    $("connection").className = "warning";
+    $("connection").textContent = "fetch /api/jobs failed: " + e.message + " · retrying automatically…";
   }
 }
-
-setInterval(() => {
-  countdown -= 1;
-  document.getElementById("cd").textContent = countdown;
-  tickAge();
-  if (countdown <= 0) refresh();
-}, 1000);
-document.addEventListener("keydown", (e) => {
-  if (e.key === "r" || e.key === "R") { if (!e.metaKey && !e.ctrlKey) refresh(); }
-});
-refresh();
+async function checkStorage() {
+  storageNote = "";
+  try {
+    const r = await fetch("/api/storage?cluster=" + encodeURIComponent(cluster), {method: "POST", headers: {"X-Dashboard": "1"}});
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.error || "request failed (" + r.status + ")");
+    if (!body.started) storageNote = "Storage check not started: " + body.reason;
+  } catch (e) {
+    storageNote = "Storage check failed: " + e.message;
+  }
+  await load();
+}
+if (typeof window !== "undefined" && !window.__NO_BOOT__) {
+  $("refresh").onclick = load;
+  $("storage").onclick = checkStorage;
+  $("job-search").oninput = render;
+  document.addEventListener("keydown", e => {
+    if ((e.key === "r" || e.key === "R") && !e.metaKey && !e.ctrlKey && document.activeElement !== $("job-search")) load();
+  });
+  setInterval(() => { countdown -= 1; if (countdown <= 0) load(); else tick(); }, 1000);
+  load();
+}
 </script>
 </body>
 </html>

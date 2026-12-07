@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>idea circuit</title>
+<style>
+  :root { --bg:#05060a; --panel:#0a0d17; --panel2:#101525; --rule:#1e2940; --cyan:#00f0ff; --mag:#ff2bd6; --amber:#ffb000; --ink:#d9e4f3; --dim:#7986a0; --mono:"JetBrains Mono","Fira Code","SF Mono",Menlo,Consolas,monospace; }
+  * { box-sizing:border-box; }
+  html,body { width:100%; height:100%; margin:0; overflow:hidden; background:var(--bg); color:var(--ink); font:12px/1.45 var(--mono); }
+  button,input,textarea { font:inherit; }
+  button { cursor:pointer; }
+  button:focus-visible,input:focus-visible,textarea:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+  body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:20; background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,240,255,.018) 2px 3px); }
+  .app { display:flex; flex-direction:column; height:100dvh; }
+  .topbar { min-height:62px; display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:10px 20px; background:#090c15; border-bottom:1px solid rgba(0,240,255,.55); box-shadow:0 2px 18px rgba(0,240,255,.12); z-index:5; }
+  .brand { display:flex; align-items:center; gap:11px; margin-right:18px; white-space:nowrap; }
+  .brandmark { width:22px; height:22px; border:1px solid var(--cyan); box-shadow:0 0 12px rgba(0,240,255,.45),inset 0 0 9px rgba(0,240,255,.18); transform:rotate(45deg); position:relative; }
+  .brandmark::after { content:""; position:absolute; inset:6px; background:var(--mag); box-shadow:0 0 8px var(--mag); }
+  .brand strong { display:block; color:var(--cyan); font-size:13px; letter-spacing:.14em; font-weight:600; text-shadow:0 0 10px rgba(0,240,255,.5); }
+  .brand small { display:block; color:var(--dim); font-size:10px; letter-spacing:.11em; }
+  .divider { width:1px; height:27px; background:var(--rule); margin:0 3px; }
+  .btn { border:1px solid var(--rule); background:#0b1020; color:var(--ink); padding:7px 11px; min-height:32px; letter-spacing:.02em; white-space:nowrap; }
+  .btn:hover { border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 10px rgba(0,240,255,.16); }
+  .btn.primary { border-color:var(--cyan); color:var(--cyan); background:rgba(0,240,255,.08); box-shadow:inset 0 0 12px rgba(0,240,255,.07); }
+  .btn.primary:hover { background:rgba(0,240,255,.15); }
+  .btn.icon { min-width:32px; padding:6px 8px; }
+  .spacer { flex:1; }
+  .save { color:var(--dim); font-size:11px; white-space:nowrap; }
+  .save[data-state="error"] { color:var(--amber); }
+  .save[data-state="saving"] { color:var(--cyan); }
+  .menu { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+  .menu a { color:var(--dim); border:1px solid transparent; padding:6px 10px; white-space:nowrap; text-decoration:none; }
+  .menu a:hover { color:var(--cyan); border-color:var(--rule); }
+  .menu a.active { color:var(--cyan); border-color:var(--cyan); background:rgba(0,240,255,.08); }
+  .workspace { position:relative; flex:1; overflow:hidden; cursor:grab; touch-action:none; background-color:var(--bg); background-image:radial-gradient(circle,rgba(71,111,150,.36) 1px,transparent 1.4px); background-size:24px 24px; background-position:0 0; }
+  .workspace.panning { cursor:grabbing; }
+  .workspace.linking { cursor:crosshair; }
+  .workspace.linking .node { cursor:crosshair; }
+  .world { position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; }
+  .wires { position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
+  .wire { fill:none; stroke:rgba(0,240,255,.56); stroke-width:2; filter:drop-shadow(0 0 4px rgba(0,240,255,.45)); marker-end:url(#arrow); pointer-events:none; }
+  .wire-hit { fill:none; stroke:transparent; stroke-width:18; pointer-events:stroke; cursor:pointer; }
+  .wire-hit:hover + .wire { stroke:var(--mag); filter:drop-shadow(0 0 5px var(--mag)); }
+  .node { --accent:var(--cyan); position:absolute; display:flex; flex-direction:column; width:286px; height:278px; background:linear-gradient(145deg,#111827,#0a0d17 75%); border:1px solid color-mix(in srgb,var(--accent) 44%,#263149); box-shadow:0 12px 32px rgba(0,0,0,.52),0 0 14px color-mix(in srgb,var(--accent) 12%,transparent); cursor:default; user-select:none; }
+  .node[data-color="mag"] { --accent:var(--mag); }
+  .node[data-color="amber"] { --accent:var(--amber); }
+  .node.selected { border-color:var(--accent); box-shadow:0 15px 35px rgba(0,0,0,.6),0 0 20px color-mix(in srgb,var(--accent) 27%,transparent); }
+  .node.linking-source { border-style:dashed; }
+  .node-head { display:flex; align-items:center; gap:9px; min-height:37px; flex:none; padding:6px 9px; border-bottom:1px solid rgba(117,140,169,.16); cursor:grab; background:color-mix(in srgb,var(--accent) 7%,transparent); }
+  .node-head:active { cursor:grabbing; }
+  .grip { color:var(--accent); letter-spacing:-2px; font-size:14px; opacity:.7; flex:none; }
+  .node-index { color:var(--accent); font-size:10px; flex:none; }
+  .node-title { width:100%; min-width:0; border:0; background:transparent; color:var(--ink); font-weight:600; font-size:13px; outline:0; user-select:text; }
+  .node-title::placeholder { color:var(--dim); }
+  .node-body { display:flex; flex-direction:column; flex:1; min-height:0; padding:10px 12px 11px; }
+  .node-preview { margin:0; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:18px; }
+  .node-preview.empty { font-style:italic; }
+  .node-detail { display:block; flex:1; width:100%; min-height:0; resize:none; padding:9px 10px; color:var(--ink); background:#080c16; border:1px solid var(--rule); line-height:1.55; user-select:text; }
+  .node-detail::placeholder { color:#596880; }
+  .linked-exps { flex:none; border-top:1px solid var(--rule); margin-top:8px; padding-top:6px; min-height:31px; }
+  .linked-exps-head { display:flex; justify-content:space-between; gap:8px; color:var(--mag); font-size:10px; letter-spacing:.08em; }
+  .linked-exps-head a { color:var(--dim); text-decoration:none; letter-spacing:0; }
+  .linked-exps-head a:hover { color:var(--cyan); }
+  .linked-exps-list { max-height:85px; overflow:auto; margin-top:4px; }
+  .linked-exp { display:flex; gap:7px; align-items:baseline; border-top:1px dashed rgba(117,140,169,.18); padding:3px 0; }
+  .linked-exp a { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); text-decoration:none; font-size:10px; }
+  .linked-exp a:hover { color:var(--cyan); }
+  .linked-exp span { color:var(--dim); font-size:9px; white-space:nowrap; }
+  .linked-empty { color:var(--dim); font-size:10px; padding-top:3px; }
+  .node-foot { display:flex; align-items:center; flex:none; gap:5px; margin-top:auto; padding-top:10px; padding-right:5px; }
+  .connector { position:absolute; top:50%; right:-8px; width:15px; height:15px; transform:translateY(-50%); border:2px solid var(--accent); border-radius:50%; background:#0b1020; box-shadow:0 0 9px color-mix(in srgb,var(--accent) 60%,transparent); cursor:crosshair; touch-action:none; }
+  .connector:hover,.connector:focus-visible { background:var(--accent); box-shadow:0 0 16px var(--accent); }
+  .resize-handle { position:absolute; right:-8px; bottom:-8px; width:18px; height:18px; border:1px solid var(--accent); padding:0; background:linear-gradient(135deg,transparent 40%,var(--accent) 42% 49%,transparent 51%) center/12px 12px no-repeat,#0b1020; opacity:.8; cursor:nwse-resize; touch-action:none; }
+  .resize-handle:hover { opacity:1; }
+  .node-foot .grow { flex:1; }
+  .mini { background:transparent; border:1px solid transparent; color:var(--dim); padding:3px 6px; font-size:11px; }
+  .mini:hover { color:var(--accent); border-color:color-mix(in srgb,var(--accent) 45%,transparent); }
+  .mini.danger:hover { color:var(--mag); border-color:var(--mag); }
+  .mini.expand { color:var(--accent); }
+  .swatches { display:flex; gap:4px; }
+  .swatch { width:13px; height:13px; padding:0; background:var(--swatch); border:2px solid #0a0d17; outline:1px solid transparent; }
+  .swatch.active { outline-color:var(--swatch); }
+  .swatch:hover { outline-color:var(--swatch); }
+  .empty-state { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); width:min(420px,calc(100vw - 32px)); padding:30px; border:1px solid rgba(0,240,255,.35); background:rgba(8,12,23,.93); box-shadow:0 0 50px rgba(0,240,255,.09); text-align:center; z-index:2; }
+  .empty-icon { color:var(--mag); font-size:28px; letter-spacing:10px; text-shadow:0 0 12px var(--mag); }
+  .empty-state h2 { color:var(--cyan); font-size:15px; font-weight:500; letter-spacing:.13em; margin:14px 0 8px; }
+  .empty-state p { color:var(--dim); margin:0 0 20px; line-height:1.7; }
+  .hud { position:absolute; bottom:16px; left:18px; display:flex; align-items:center; gap:12px; padding:7px 10px; background:rgba(8,12,23,.91); border:1px solid var(--rule); color:var(--dim); font-size:10px; pointer-events:none; }
+  .hud b { color:var(--cyan); font-weight:500; }
+  .zoom { position:absolute; bottom:16px; right:18px; display:flex; align-items:center; background:rgba(8,12,23,.95); border:1px solid var(--rule); }
+  .zoom .btn { background:transparent; border:0; }
+  .zoom span { min-width:44px; text-align:center; color:var(--cyan); font-size:11px; }
+  .toast { position:absolute; top:18px; left:50%; transform:translateX(-50%); padding:8px 14px; border:1px solid var(--mag); background:#160c1b; color:var(--mag); z-index:8; box-shadow:0 0 14px rgba(255,43,214,.2); }
+  [hidden] { display:none!important; }
+  @media (max-width:760px) { .topbar { padding:9px 11px; gap:7px; } .brand { margin-right:4px; } .brand small,.divider,.hud { display:none; } .spacer { min-width:0; } .menu { width:100%; order:2; } .workspace { min-height:0; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brandmark"></span><span><strong>// IDEA CIRCUIT</strong><small>THOUGHT WORKSPACE · LOCAL</small></span></div>
+    <button class="btn primary" id="add">＋ New idea</button>
+    <span class="divider"></span>
+    <button class="btn" id="fit" title="Fit all ideas on screen">Fit view</button>
+    <button class="btn" id="save" title="Save ideas now">Save</button>
+    <span class="spacer"></span>
+    <span class="save" id="save-status" data-state="idle">loading…</span>
+    <nav class="menu" aria-label="Dashboards"><a class="active" aria-current="page" href="/ideas">Ideas</a><a href="/experiments">Experiments</a><a href="/jobs">Live clusters / GPUs</a></nav>
+  </header>
+  <main class="workspace" id="workspace" aria-label="Idea canvas">
+    <div class="world" id="world">
+      <svg class="wires" id="wires" width="1" height="1" aria-label="Connections"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00f0ff" /></marker></defs><g id="edge-layer"></g></svg>
+      <div id="nodes"></div>
+    </div>
+    <div class="empty-state" id="empty" hidden><div class="empty-icon">□ ─ □</div><h2>START A NEW THREAD</h2><p>Place a thought on the canvas. Drag it where it belongs, expand it for details, and link ideas as they grow.</p><button class="btn primary" id="empty-add">＋ Create first idea</button></div>
+    <div class="hud"><span><b>DRAG</b> canvas to pan</span><span><b>SCROLL</b> to zoom</span><span><b>DRAG</b> circle to connect</span><span><b>DRAG</b> corner to resize</span></div>
+    <div class="zoom"><button class="btn icon" id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button class="btn icon" id="zoom-in" aria-label="Zoom in">＋</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </main>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const localView=["localhost","127.0.0.1"].includes(location.hostname);
+if(!localView)document.querySelectorAll(".menu a:not(.active)").forEach(link=>{link.hidden=true;});
+const ws = $("workspace"), world = $("world"), nodesEl = $("nodes"), edgesEl = $("edge-layer");
+const CARD_W = 286;
+const EXPANDED_H = 278, COLLAPSED_H = 112;
+const colors = { cyan:"#00f0ff", mag:"#ff2bd6", amber:"#ffb000" };
+let nodes = [], edges = [], experiments = [], experimentLinks = {}, experimentsAvailable = false, view = {x:0,y:0,scale:1}, selected = null, linking = null;
+let saveTimer = null, dirty = 0, saved = 0, saving = false, loaded = false, toastTimer = null;
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+function status(message, state="idle") { $("save-status").textContent = message; $("save-status").dataset.state = state; }
+function toast(message) { const el=$("toast"); el.textContent=message; el.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.hidden=true,3200); }
+function markDirty() { if (!loaded) return; dirty++; status("unsaved changes"); clearTimeout(saveTimer); saveTimer=setTimeout(save,650); }
+async function save() {
+  if (!loaded || saving || dirty===saved) return;
+  clearTimeout(saveTimer);
+  saving=true; const revision=dirty; status("saving…","saving");
+  try {
+    const response=await fetch("/api/ideas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nodes,edges})});
+    const result=await response.json();
+    if (!response.ok) throw new Error(result.error || "Save failed");
+    saved=revision; status(dirty===saved ? "saved locally" : "unsaved changes");
+  } catch (error) { status("save failed · retry", "error"); toast(error.message); }
+  finally { saving=false; if (dirty!==saved && $("save-status").dataset.state!=="error") saveTimer=setTimeout(save,500); }
+}
+function setView() {
+  world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.scale})`;
+  ws.style.backgroundSize=`${24*view.scale}px ${24*view.scale}px`;
+  ws.style.backgroundPosition=`${view.x}px ${view.y}px`;
+  $("zoom-label").textContent=Math.round(view.scale*100)+"%";
+}
+function viewportCenter() { const r=ws.getBoundingClientRect(); return {x:(r.width/2-view.x)/view.scale,y:(r.height/2-view.y)/view.scale}; }
+function dimension(value, fallback, min) { return Number.isFinite(value) ? Math.max(min,Math.min(1200,Math.round(value))) : fallback; }
+function normalizeNode(n) { n.width=dimension(n.width,CARD_W,250); n.expandedHeight=dimension(n.expandedHeight,EXPANDED_H,190); n.collapsedHeight=dimension(n.collapsedHeight,COLLAPSED_H,100); return n; }
+function nodeHeight(n) { return n.expanded ? n.expandedHeight : n.collapsedHeight; }
+function linkedExperiments(ideaId) { return experiments.filter(exp=>experimentLinks[exp.id]===ideaId); }
+function zoomTo(scale,cx=ws.clientWidth/2,cy=ws.clientHeight/2) {
+  scale=Math.max(.35,Math.min(2.5,scale));
+  const wx=(cx-view.x)/view.scale, wy=(cy-view.y)/view.scale;
+  view.scale=scale; view.x=cx-wx*scale; view.y=cy-wy*scale; setView();
+}
+function fit() {
+  if (!nodes.length) { view={x:ws.clientWidth/2,y:ws.clientHeight/2,scale:1}; setView(); return; }
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for (const n of nodes) { minX=Math.min(minX,n.x); minY=Math.min(minY,n.y); maxX=Math.max(maxX,n.x+n.width); maxY=Math.max(maxY,n.y+nodeHeight(n)); }
+  const w=maxX-minX+160,h=maxY-minY+160;
+  view.scale=Math.max(.35,Math.min(1.25,Math.min(ws.clientWidth/w,ws.clientHeight/h)));
+  view.x=(ws.clientWidth-(minX+maxX)*view.scale)/2;
+  view.y=(ws.clientHeight-(minY+maxY)*view.scale)/2;
+  setView();
+}
+function nodeById(id) { return nodes.find(n=>n.id===id); }
+function paintEdges() {
+  edgesEl.replaceChildren();
+  const ns="http://www.w3.org/2000/svg";
+  for (const edge of edges) {
+    const from=nodeById(edge.from), to=nodeById(edge.to);
+    if (!from || !to) continue;
+    const a=document.querySelector(`[data-node-id="${CSS.escape(from.id)}"]`);
+    const b=document.querySelector(`[data-node-id="${CSS.escape(to.id)}"]`);
+    if (!a || !b) continue;
+    const aw=a.offsetWidth, bw=b.offsetWidth, ah=a.offsetHeight, bh=b.offsetHeight;
+    const forward=to.x+bw/2>=from.x+aw/2;
+    const x1=from.x+(forward?aw:0), y1=from.y+ah/2;
+    const x2=to.x+(forward?0:bw), y2=to.y+bh/2;
+    const bend=Math.max(70,Math.abs(x2-x1)*.48);
+    const d=`M ${x1} ${y1} C ${x1+(forward?bend:-bend)} ${y1}, ${x2-(forward?bend:-bend)} ${y2}, ${x2} ${y2}`;
+    const hit=document.createElementNS(ns,"path"); hit.setAttribute("d",d); hit.setAttribute("class","wire-hit");
+    hit.addEventListener("click",e=>{ e.stopPropagation(); if (confirm("Remove this connection?")) { edges=edges.filter(x=>x!==edge); paintEdges(); markDirty(); } });
+    const line=document.createElementNS(ns,"path"); line.setAttribute("d",d); line.setAttribute("class","wire");
+    edgesEl.append(hit,line);
+  }
+}
+function select(id) { selected=id; for (const el of nodesEl.children) el.classList.toggle("selected",el.dataset.nodeId===id); }
+function connect(source,id) {
+  if (source!==id && !edges.some(e=>e.from===source && e.to===id)) { edges.push({from:source,to:id}); markDirty(); }
+  render();
+}
+function finishLink(id) {
+  if (!linking) return false;
+  const source=linking; linking=null; ws.classList.remove("linking"); connect(source,id);
+  return true;
+}
+function render() {
+  nodesEl.replaceChildren();
+  nodes.forEach((n,index)=>{
+    const card=document.createElement("article"); card.className="node"; card.dataset.nodeId=n.id; card.dataset.color=colors[n.color]?n.color:"cyan"; card.style.left=n.x+"px"; card.style.top=n.y+"px"; card.style.width=n.width+"px"; card.style.height=nodeHeight(n)+"px";
+    if (n.id===selected) card.classList.add("selected");
+    if (n.id===linking) card.classList.add("linking-source");
+    const head=document.createElement("div"); head.className="node-head";
+    const grip=document.createElement("span"); grip.className="grip"; grip.textContent="⠿";
+    const idx=document.createElement("span"); idx.className="node-index"; idx.textContent=String(index+1).padStart(2,"0")+"/";
+    const title=document.createElement("input"); title.className="node-title"; title.type="text"; title.maxLength=200; title.placeholder="Name this idea"; title.value=n.title; title.setAttribute("aria-label","Idea title");
+    title.addEventListener("input",()=>{ n.title=title.value; markDirty(); });
+    title.addEventListener("pointerdown",e=>{ e.stopPropagation(); if (linking) { e.preventDefault(); finishLink(n.id); } });
+    head.append(grip,idx,title);
+    head.addEventListener("pointerdown",e=>{ if (e.target===title) return; if (linking) { e.stopPropagation(); finishLink(n.id); return; } startDrag(e,n,card); });
+    const body=document.createElement("div"); body.className="node-body";
+    if (n.expanded) {
+      const detail=document.createElement("textarea"); detail.className="node-detail"; detail.placeholder="Write the thought, next step, or context here…"; detail.value=n.detail; detail.maxLength=20000; detail.setAttribute("aria-label","Idea details");
+      detail.addEventListener("input",()=>{ n.detail=detail.value; markDirty(); paintEdges(); }); body.append(detail);
+      if(experimentsAvailable) {
+      const linked=document.createElement("div"); linked.className="linked-exps";
+      const headRow=document.createElement("div"); headRow.className="linked-exps-head";
+      const associated=linkedExperiments(n.id);
+      const label=document.createElement("span"); label.textContent="EXPERIMENTS / "+associated.length;
+      const manage=document.createElement("a"); manage.href="/experiments?idea="+encodeURIComponent(n.id); manage.textContent="link experiments ↗";
+      headRow.append(label,manage); linked.append(headRow);
+      if(associated.length) {
+        const list=document.createElement("div");list.className="linked-exps-list";
+        for(const exp of associated) {
+          const row=document.createElement("div");row.className="linked-exp";
+          const a=document.createElement("a");a.href="/experiments?idea="+encodeURIComponent(n.id)+"&q="+encodeURIComponent(exp.title);a.textContent=exp.title;
+          const state=document.createElement("span");state.textContent=exp.live_state||(exp.source==="job"&&!exp.live?"last seen "+(exp.status||"unknown"):(exp.status||""));
+          row.append(a,state);list.append(row);
+        }
+        linked.append(list);
+      } else { const empty=document.createElement("div");empty.className="linked-empty";empty.textContent="No experiments linked yet";linked.append(empty); }
+      body.append(linked);
+      }
+    } else { const preview=document.createElement("p"); preview.className="node-preview"+(n.detail?"":" empty"); preview.textContent=n.detail.replace(/\s+/g," ") || "No details yet"; body.append(preview); }
+    const foot=document.createElement("div"); foot.className="node-foot";
+    const expand=document.createElement("button"); expand.className="mini expand"; expand.textContent=n.expanded?"▾ Collapse":"▸ Details"; expand.title=n.expanded?"Collapse details":"Expand details";
+    expand.addEventListener("click",()=>{ n.expanded=!n.expanded; markDirty(); render(); if(n.expanded) document.querySelector(`[data-node-id="${CSS.escape(n.id)}"] textarea`)?.focus(); });
+    const link=document.createElement("button"); link.className="mini"; link.textContent=linking===n.id?"Cancel link":"↗ Link"; link.title="Connect this idea to another";
+    link.addEventListener("click",()=>{ if(linking && linking!==n.id) { finishLink(n.id); return; } if(linking===n.id) { linking=null; ws.classList.remove("linking"); } else { linking=n.id; ws.classList.add("linking"); toast("Click another card to connect it"); } render(); });
+    const grow=document.createElement("span"); grow.className="grow";
+    const swatches=document.createElement("span"); swatches.className="swatches";
+    for (const [key,color] of Object.entries(colors)) { const sw=document.createElement("button"); sw.className="swatch"+(n.color===key?" active":""); sw.style.setProperty("--swatch",color); sw.title=key+" color"; sw.setAttribute("aria-label",key+" color"); sw.addEventListener("click",()=>{n.color=key;markDirty();render();}); swatches.append(sw); }
+    const del=document.createElement("button"); del.className="mini danger"; del.textContent="×"; del.title="Delete idea"; del.setAttribute("aria-label","Delete idea");
+    del.addEventListener("click",()=>{ if(!confirm(`Delete “${n.title||"Untitled idea"}” and its connections?`)) return; nodes=nodes.filter(x=>x!==n); edges=edges.filter(x=>x.from!==n.id&&x.to!==n.id); if(selected===n.id) selected=null; if(linking===n.id) linking=null; markDirty(); render(); });
+    foot.append(expand,link,grow,swatches,del); body.append(foot); card.append(head,body);
+    const connector=document.createElement("button"); connector.className="connector"; connector.title="Drag to another box to draw an arrow"; connector.setAttribute("aria-label","Connect this idea to another");
+    connector.addEventListener("pointerdown",e=>startConnector(e,n,connector));
+    const resize=document.createElement("button"); resize.className="resize-handle"; resize.title="Drag to resize box"; resize.setAttribute("aria-label","Resize idea box");
+    resize.addEventListener("pointerdown",e=>startResize(e,n,card,resize));
+    card.append(connector,resize);
+    card.addEventListener("pointerdown",()=>select(n.id));
+    card.addEventListener("click",e=>{ if(linking && !e.target.closest("button,input,textarea")) finishLink(n.id); });
+    nodesEl.append(card);
+  });
+  $("empty").hidden=nodes.length>0;
+  paintEdges();
+}
+function startDrag(e,n,card) {
+  if (e.button!==0) return;
+  e.preventDefault(); e.stopPropagation(); select(n.id);
+  const sx=e.clientX, sy=e.clientY, nx=n.x, ny=n.y;
+  card.setPointerCapture(e.pointerId);
+  function move(ev) { n.x=Math.round(nx+(ev.clientX-sx)/view.scale); n.y=Math.round(ny+(ev.clientY-sy)/view.scale); card.style.left=n.x+"px"; card.style.top=n.y+"px"; paintEdges(); }
+  function end() { card.removeEventListener("pointermove",move); card.removeEventListener("pointerup",end); card.removeEventListener("pointercancel",end); if(n.x!==nx||n.y!==ny) markDirty(); }
+  card.addEventListener("pointermove",move); card.addEventListener("pointerup",end); card.addEventListener("pointercancel",end);
+}
+function startResize(e,n,card,handle) {
+  if (e.button!==0) return;
+  e.preventDefault(); e.stopPropagation(); select(n.id);
+  const sx=e.clientX, sy=e.clientY, width=n.width, key=n.expanded?"expandedHeight":"collapsedHeight", height=n[key];
+  handle.setPointerCapture(e.pointerId);
+  function move(ev) {
+    n.width=dimension(width+(ev.clientX-sx)/view.scale,width,250);
+    n[key]=dimension(height+(ev.clientY-sy)/view.scale,height,n.expanded?190:100);
+    card.style.width=n.width+"px"; card.style.height=n[key]+"px"; paintEdges();
+  }
+  function end() { handle.removeEventListener("pointermove",move); handle.removeEventListener("pointerup",end); handle.removeEventListener("pointercancel",end); if(n.width!==width||n[key]!==height) markDirty(); }
+  handle.addEventListener("pointermove",move); handle.addEventListener("pointerup",end); handle.addEventListener("pointercancel",end);
+}
+function startConnector(e,n,handle) {
+  if (e.button!==0) return;
+  e.preventDefault(); e.stopPropagation(); select(n.id);
+  const sx=e.clientX, sy=e.clientY, ns="http://www.w3.org/2000/svg";
+  const preview=document.createElementNS(ns,"path"); preview.setAttribute("class","wire"); preview.style.markerEnd="none";
+  let dragged=false;
+  handle.setPointerCapture(e.pointerId);
+  function move(ev) {
+    if (!dragged && Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return;
+    if (!dragged) { dragged=true; edgesEl.append(preview); }
+    const r=ws.getBoundingClientRect(), x=(ev.clientX-r.left-view.x)/view.scale, y=(ev.clientY-r.top-view.y)/view.scale;
+    const x1=n.x+n.width, y1=n.y+nodeHeight(n)/2, bend=Math.max(55,Math.abs(x-x1)*.45);
+    preview.setAttribute("d",`M ${x1} ${y1} C ${x1+bend} ${y1}, ${x-bend} ${y}, ${x} ${y}`);
+  }
+  function end(ev) {
+    handle.removeEventListener("pointermove",move); handle.removeEventListener("pointerup",end); handle.removeEventListener("pointercancel",end); preview.remove();
+    if (ev.type==="pointercancel") return;
+    if (dragged) {
+      const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(".node");
+      if (target && target.dataset.nodeId!==n.id) { linking=null; ws.classList.remove("linking"); connect(n.id,target.dataset.nodeId); }
+    } else { linking=n.id; ws.classList.add("linking"); toast("Click another card to connect it"); render(); }
+  }
+  handle.addEventListener("pointermove",move); handle.addEventListener("pointerup",end); handle.addEventListener("pointercancel",end);
+}
+function addIdea() {
+  const c=viewportCenter(); const count=nodes.length;
+  const n={id:uid(),title:"",detail:"",x:Math.round(c.x-CARD_W/2+(count%4)*22),y:Math.round(c.y-75+(count%4)*22),color:"cyan",expanded:true,width:CARD_W,expandedHeight:EXPANDED_H,collapsedHeight:COLLAPSED_H};
+  nodes.push(n); selected=n.id; markDirty(); render();
+  document.querySelector(`[data-node-id="${CSS.escape(n.id)}"] .node-title`)?.focus();
+}
+ws.addEventListener("pointerdown",e=>{
+  if (e.target.closest(".node,.zoom,.empty-state,.wire-hit")) return;
+  if (e.button!==0 && e.button!==1) return;
+  select(null);
+  if (linking) { linking=null; ws.classList.remove("linking"); render(); return; }
+  e.preventDefault(); ws.classList.add("panning"); ws.setPointerCapture(e.pointerId);
+  const sx=e.clientX,sy=e.clientY,vx=view.x,vy=view.y;
+  const move=ev=>{ view.x=vx+ev.clientX-sx; view.y=vy+ev.clientY-sy; setView(); };
+  const end=()=>{ws.classList.remove("panning");ws.removeEventListener("pointermove",move);ws.removeEventListener("pointerup",end);ws.removeEventListener("pointercancel",end);};
+  ws.addEventListener("pointermove",move); ws.addEventListener("pointerup",end); ws.addEventListener("pointercancel",end);
+});
+ws.addEventListener("wheel",e=>{ e.preventDefault(); const r=ws.getBoundingClientRect(); zoomTo(view.scale*Math.exp(-e.deltaY*.0012),e.clientX-r.left,e.clientY-r.top); },{passive:false});
+$("add").addEventListener("click",addIdea); $("empty-add").addEventListener("click",addIdea);
+$("fit").addEventListener("click",fit); $("save").addEventListener("click",()=>{ if(dirty===saved) status("saved locally"); else save(); });
+$("zoom-in").addEventListener("click",()=>zoomTo(view.scale*1.2)); $("zoom-out").addEventListener("click",()=>zoomTo(view.scale/1.2));
+document.addEventListener("keydown",e=>{
+  if (e.key==="Escape") { linking=null; ws.classList.remove("linking"); select(null); render(); return; }
+  if (e.target.matches("input,textarea")) return;
+  if (e.key.toLowerCase()==="n" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); addIdea(); }
+  if ((e.key==="Delete"||e.key==="Backspace") && selected) { const n=nodeById(selected); if(n && confirm(`Delete “${n.title||"Untitled idea"}” and its connections?`)) {nodes=nodes.filter(x=>x!==n);edges=edges.filter(x=>x.from!==n.id&&x.to!==n.id);selected=null;markDirty();render();} }
+});
+window.addEventListener("beforeunload",e=>{ if(loaded && dirty!==saved) { e.preventDefault(); e.returnValue=""; } });
+window.addEventListener("resize",()=>{ if(!nodes.length) fit(); });
+(async function init() {
+  try {
+    const [ideasResult,catalogResult,linksResult]=await Promise.allSettled([fetch("/api/ideas",{cache:"no-store"}),fetch("/api/experiments",{cache:"no-store"}),fetch("/api/experiment-links",{cache:"no-store"})]);
+    if(ideasResult.status!=="fulfilled")throw ideasResult.reason;
+    const response=ideasResult.value;
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"Could not load ideas");
+    try {
+      if(catalogResult.status==="fulfilled"&&catalogResult.value.ok&&linksResult.status==="fulfilled"&&linksResult.value.ok) {
+        const catalog=await catalogResult.value.json(), linked=await linksResult.value.json();
+        if(Array.isArray(catalog.experiments)&&linked.links&&typeof linked.links==="object") {
+          experiments=catalog.experiments;experimentLinks=linked.links;experimentsAvailable=true;
+          if(!localView)document.querySelectorAll(".menu a:not(.active)").forEach(link=>{link.hidden=false;});
+        }
+      }
+    } catch (_) {}
+    nodes=Array.isArray(data.nodes)?data.nodes.map(normalizeNode):[]; edges=Array.isArray(data.edges)?data.edges:[];
+    fit(); render(); loaded=true; status("saved locally");
+    const focusId=new URLSearchParams(location.search).get("idea"), focus=focusId&&nodeById(focusId);
+    if(focus) {
+      focus.expanded=true;
+      view.scale=1;view.x=ws.clientWidth/2-(focus.x+focus.width/2);view.y=ws.clientHeight/2-(focus.y+focus.expandedHeight/2);
+      setView();select(focus.id);render();
+    }
+  } catch(error) { status("load failed · reload page","error"); toast(error.message); }
+})();
+window.addEventListener("focus",async()=>{
+  if(!loaded)return;
+  try {
+    const [catalogResponse,linksResponse]=await Promise.all([fetch("/api/experiments",{cache:"no-store"}),fetch("/api/experiment-links",{cache:"no-store"})]);
+    if(catalogResponse.ok&&linksResponse.ok) {
+      experiments=(await catalogResponse.json()).experiments||[];experimentLinks=(await linksResponse.json()).links||{};
+      if(!document.activeElement?.matches(".node-title,.node-detail"))render();
+    }
+  } catch (_) {}
+});
+</script>
+</body>
+</html>

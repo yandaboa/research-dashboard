@@ -5,6 +5,13 @@ takeaways as a searchable knowledge base, wandb metric polling, and a local revi
 
 - **View**: `python3 ledger_serve.py` → http://127.0.0.1:8777 (question nav left, detail right,
   cropped live feed when nothing is selected).
+- **Idea canvas**: http://127.0.0.1:8777/ideas — drag and resize idea cards, drag a connector
+  between cards to draw an arrow, expand cards for notes and linked experiments, and autosave to `data/ideas.json`.
+- **Experiment index**: http://127.0.0.1:8777/experiments — search, filter, and group saved
+  experiments plus jobs observed by the live dashboard. Assign an experiment to an idea from
+  the list; those links are saved in `data/experiment_links.json`. The jobs poller retains
+  observed jobs in `data/job_history.json` after they leave the live queue.
+- **Live clusters / GPUs**: http://127.0.0.1:8777/jobs — current jobs and cluster capacity.
 - **Write** (agents): the `ledger_mcp.py` stdio MCP server (register in a repo's `.mcp.json`) —
   `ledger_guide`, `ledger_search`, `ledger_add_question`, `ledger_add_diff`, `ledger_add_experiment`,
   `ledger_add_asset`, `ledger_update`, `ledger_list`, `ledger_show`. CLI equivalent: `ledger.py -h`.
