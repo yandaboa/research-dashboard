@@ -10,12 +10,11 @@ Sources
   orl reservations unit list ID  per-GPU state (free / claimed) for every node above
 
 Buckets, per the cost model the user gave on 2026-12-06 (memory: compute-cost-model)
-  fixed      already paid whether used or not, so use these first: SJC15 RTX PRO 6000 (owned),
-             MI355X (weekly lease), the computeinstance-* B300s, H100s (reserved monthly)
-  infra      held for infra on another owner's node; cost class not derivable from the API (no hostname),
-             so it is shown separately until listed in NODE_COST
-  paid       pay per use: cloud on-demand (fabric-prod-*-od-*) and Reactor consignment (fission-*)
-  excluded   free units we must not use: customer contracts, nodes sold to Reactor, draining nodes
+  fixed      our node (provider node list) with a fixed-cost GPU model (FIXED_MODELS): use these first
+  infra      held for infra on another owner's node; cost class not derivable from the API, shown separately
+  paid       our node with any other model (cloud on-demand)
+  excluded   free units we must not use: nodes reserved only to other orgs, customer contracts, not online
+No hostnames or node ids are hard-coded: nodes are discovered and classified by rule on every poll.
 """
 from __future__ import annotations
 
@@ -43,18 +42,10 @@ ORG_LABELS = {
 # san is left out: its B300 is "dedicated for OpenRelay infra and org san", a shared hold.
 CUSTOMER_ORGS = set(ORG_LABELS) - {"c09f00de-e03e-47ae-8537-8c7138ea6070"}
 
-# Cost class by hostname, first match wins (infra-owned nodes only: other owners' hostnames are hidden).
-HOST_COST = [
-    (re.compile(r"^sjc15-pro6000-"), "fixed", "owned"),
-    (re.compile(r"^amd-mi355-node-"), "fixed", "weekly lease"),
-    (re.compile(r"^computeinstance-"), "fixed", "fixed B300"),
-    (re.compile(r"h100", re.I), "fixed", "reserved monthly"),
-    (re.compile(r"^fission-"), "paid", "Reactor consignment"),
-    (re.compile(r"-od-\d+$"), "paid", "cloud on-demand"),
-]
-# Per-node overrides for nodes we can only see through a reservation, keyed by node id:
-# {"<node id>": ("fixed" | "paid", "<label>")}. Unlisted ones land in the "infra" bucket.
-NODE_COST: dict[str, tuple[str, str]] = {}
+# Cost class comes from GPU model + ownership, never from hostnames or node ids: the node set keeps changing.
+# GPU models we pay for as fixed cost when the node is in OUR provider node list (owned 6000s, leased MI355X,
+# fixed B300s, monthly H100s; cost model memo 2026-12-06). Owned nodes with other models are cloud on-demand.
+FIXED_MODELS = re.compile(r"^(RTX PRO 6000|MI355X|B300|H100( SXM)?)$")
 
 CACHE_S = 120           # orl is queried at most this often, however often the jobs poller asks
 ORL_TIMEOUT_S = 60
@@ -79,27 +70,29 @@ def _short(org: str) -> str:
     return ORG_LABELS.get(org, org[:8])
 
 
-def _cost(node: dict) -> tuple[str, str]:
-    if node["id"] in NODE_COST:
-        return NODE_COST[node["id"]]
-    host = node.get("hostname") or ""
-    for rx, cls, label in HOST_COST:
-        if rx.search(host):
-            return cls, label
-    return ("infra", "held for infra, cost not mapped") if not node["owned"] else ("fixed", "infra-owned")
+def _cost(node: dict, model: str) -> tuple[str, str]:
+    if not node["owned"]:
+        return "infra", "held for infra on another owner's node"
+    if FIXED_MODELS.match(model):
+        return "fixed", "ours, fixed cost"
+    return "paid", "ours, cloud on-demand"
 
 
-def _classify(node: dict) -> tuple[str, str]:
+def _classify(node: dict, model: str) -> tuple[str, str]:
     """(bucket, reason) for the node's free units."""
     if node["status"] not in ("online", "unknown"):
         return "excluded", node["status"]
-    others = sorted({o for r in node["reservations"] for o in r["allowedOrgIds"] if o != INFRA_ORG})
+    active = node["reservations"]
+    others = sorted({o for r in active for o in r["allowedOrgIds"] if o != INFRA_ORG})
     customers = [o for o in others if o in CUSTOMER_ORGS]
     if customers:
-        infra_listed = any(INFRA_ORG in r["allowedOrgIds"] for r in node["reservations"])
+        infra_listed = any(INFRA_ORG in r["allowedOrgIds"] for r in active)
         who = ", ".join(_short(o) for o in customers)
         return "excluded", (f"customer contract ({who})" if infra_listed else f"sold to {who}")
-    cls, label = _cost(node)
+    if node["owned"] and any(INFRA_ORG not in r["allowedOrgIds"] for r in active):
+        # our node, but reserved to someone else only (whoever it is): not ours to use
+        return "excluded", "reserved to " + ", ".join(_short(o) for o in others)
+    cls, label = _cost(node, model)
     if others:  # held for infra together with an org we cannot name: usable, flagged
         label += " · shared with " + ", ".join(_short(o) for o in others)
     return cls, label
@@ -168,15 +161,16 @@ def _collect() -> dict:
             if u.get("state") == "claimed":
                 label = _claim_label(u.get("claimedBy") or "", names)
                 claims[label] = claims.get(label, 0) + 1
-        bucket, reason = _classify(node)
+        models = sorted({u["gpuModelName"] for u in gpus})
+        model = models[0] if len(models) == 1 else "/".join(models)
+        bucket, reason = _classify(node, model)
         note = next((r.get("reason") for r in node["reservations"] if r.get("reason")), "") or ""
         if not node["owned"]:
             note = note if not note.startswith("http") else "reservation: " + note
         rows.append({
             "node": node["hostname"] or f"node {nid[:8]}",
             "node_id": nid,
-            "model": sorted({u["gpuModelName"] for u in gpus})[0] if len({u["gpuModelName"] for u in gpus}) == 1
-            else "/".join(sorted({u["gpuModelName"] for u in gpus})),
+            "model": model,
             "free": free,
             "used": states.get("claimed", 0),
             "total": len(gpus),

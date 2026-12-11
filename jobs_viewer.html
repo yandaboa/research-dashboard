@@ -627,7 +627,7 @@ function connectionMarkup(c, n) {
 }
 // ---------------------------------------------------------------- OpenRelay free GPUs (openrelay_free.py)
 const ORL_BUCKETS = {
-  fixed: ["Fixed cost · free to use when idle", "already paid whether used or not: SJC15 PRO 6000 (owned), MI355X (weekly lease), computeinstance B300, H100 (monthly)"],
+  fixed: ["Fixed cost · free to use when idle", "already paid whether used or not: our own nodes with RTX PRO 6000, MI355X, B300 or H100 (found by rule, not by name)"],
   infra: ["Held for infra on other owners' nodes", "cost class not visible in the API (no hostname); map the node id in NODE_COST to promote it"],
   paid: ["Pay per use", "idle costs nothing, using it does: cloud on-demand, Reactor consignment"],
   excluded: ["Not usable", "customer contracts, nodes sold to Reactor, draining nodes"],
