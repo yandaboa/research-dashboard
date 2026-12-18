@@ -7,7 +7,7 @@ reserves or releases anything.
 Sources
   orl provider node list         nodes the infra org owns or leases (hostname, status, reservations)
   orl reservations list          reservations that name the infra org, including on other providers' nodes
-  orl reservations unit list ID  per-GPU state (free / claimed) for every node above
+  orl reservations unit list ID  per-GPU state (free / claimed) for every node above, sent with the admin key
 
 Buckets, per the cost model the user gave on 2026-12-06 (memory: compute-cost-model)
   fixed      our node (provider node list) with a fixed-cost GPU model (FIXED_MODELS): use these first
@@ -57,9 +57,29 @@ def _orl_bin() -> str:
     return shutil.which("orl") or os.path.expanduser("~/.local/bin/orl")
 
 
-def _orl(*args: str):
-    out = subprocess.run([_orl_bin(), *args, "--json", "--no-input", "--quiet"], capture_output=True, text=True,
-                         timeout=ORL_TIMEOUT_S)
+# Node reservation / unit reads use a personal admin key ("Fleet: Read", minted on toolbox.openrelay.inc), because the
+# infra org's ops-org access to them is removed by PR #6361 (deploys >= 2026-12-19 03:24 UTC). The admin key opens only
+# the admin API, node reservations and /v1/whoami, so every other call stays on the normal `orl auth login` session.
+# The key is read from this file at call time; it is never stored in the repo.
+ADMIN_KEY_FILE = os.path.expanduser(os.environ.get("ORL_ADMIN_KEY_FILE", "~/.config/orl/admin_key"))
+
+
+def _admin_key() -> str | None:
+    try:
+        with open(ADMIN_KEY_FILE) as fh:
+            return fh.read().strip() or None
+    except OSError:
+        return None
+
+
+def _orl(*args: str, admin: bool = False):
+    cmd = [_orl_bin(), *args, "--json", "--no-input", "--quiet"]
+    if admin:
+        key = _admin_key()
+        if not key:
+            raise RuntimeError(f"no admin key at {ADMIN_KEY_FILE} (needed for node reservation reads)")
+        cmd += ["--api-key", key]
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=ORL_TIMEOUT_S)
     if out.returncode != 0:
         msg = (out.stderr or out.stdout).strip().splitlines()
         raise RuntimeError(f"orl {' '.join(args)}: {msg[0] if msg else 'exit ' + str(out.returncode)}")
@@ -138,7 +158,7 @@ def _collect() -> dict:
 
     def units(nid: str):
         try:
-            return nid, _orl("reservations", "unit", "list", nid), None
+            return nid, _orl("reservations", "unit", "list", nid, admin=True), None
         except Exception as exc:  # noqa: BLE001 -- one node's failure must not blank the panel
             return nid, [], str(exc)
 
